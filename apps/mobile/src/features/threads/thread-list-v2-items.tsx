@@ -112,6 +112,7 @@ import {
   type SidebarRowLayout,
   type SidebarRowToken,
 } from "@t3tools/client-runtime/thread-row-layout";
+import { ThreadLink, threadLinkAccessibilityProps, useThreadLink } from "./thread-link";
 
 interface StatusLabel {
   // Null when the icon and timer carry the status on their own.
@@ -992,6 +993,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   const handleOpenPullRequests = useCallback(() => {
     if (pr) onOpenThreadPullRequests(thread, pr);
   }, [onOpenThreadPullRequests, pr, thread]);
+  const taskLink = useThreadLink(thread);
 
   const theme = useUniwindTheme();
   const sidebarPane = props.pane === "sidebar";
@@ -1611,6 +1613,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
       !props.preview && issueBadgeLabel
         ? { label: issueBadgeLabel, onPress: handleOpenIssues }
         : null,
+    threadLink: taskLink ? <ThreadLink task={taskLink} selected={selected} /> : null,
     pr,
     pullRequestAction:
       !props.preview && prBadgeLabel
@@ -1754,6 +1757,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         interactionOpacity={rowAppearance.interactionOpacity}
         className={rowAppearance.className}
         accessibilityHint={props.preview ? undefined : swipeAccessibilityHint}
+        {...threadLinkAccessibilityProps(taskLink)}
         accessibilityLabel={rowAccessibilityLabel}
         accessibilityRole="button"
         accessibilityState={{ selected }}
@@ -1789,6 +1793,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
         interactionClassName={rowAppearance.interactionClassName}
         interactionOpacity={rowAppearance.interactionOpacity}
         accessibilityHint={props.preview ? undefined : swipeAccessibilityHint}
+        {...threadLinkAccessibilityProps(taskLink)}
         accessibilityLabel={rowAccessibilityLabel}
         accessibilityRole="button"
         accessibilityState={{ selected }}
@@ -1886,6 +1891,7 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
             ? threadRowItemNode({ id: "issues", form: null, key: "issues" }, rowItemContent)
             : null}
           {props.hasQueuedMessages ? <QueuedMessageIcon selected={selected} /> : null}
+          {taskLink && !showsSlimIssues ? <ThreadLink task={taskLink} selected={selected} /> : null}
           {!pendingSync && snoozedRow && snoozeWakeLabelText !== undefined ? (
             <View className="flex-row items-center gap-1">
               <SymbolView
@@ -2019,6 +2025,7 @@ export interface ThreadRowItemContent {
   readonly issues: ReadonlyArray<{ readonly displayKey: string }> | undefined;
   /** Makes the linked issue badge a button; the settings preview leaves it inert. */
   readonly issueAction?: { readonly label: string; readonly onPress: () => void } | null;
+  readonly threadLink?: ReactNode;
   readonly pr: ThreadPrPresentation | null;
   /** Makes the pull request badge a button; the settings preview leaves it inert. */
   readonly pullRequestAction?: { readonly label: string; readonly onPress: () => void } | null;
@@ -2159,7 +2166,7 @@ export function threadRowItemNode(
         </View>
       ) : null;
     case "issues": {
-      if (!content.issues?.[0]) return null;
+      if (!content.issues?.[0]) return content.threadLink ?? null;
       const badge = (
         <>
           <SymbolView name="git.issue" size={12} tintColorClassName={tone.icon} />
@@ -2170,7 +2177,7 @@ export function threadRowItemNode(
           </Text>
         </>
       );
-      return content.issueAction ? (
+      const issueBadge = content.issueAction ? (
         <Pressable
           className="-m-2.5 flex-row items-center gap-1 p-2.5"
           accessibilityRole="button"
@@ -2183,6 +2190,13 @@ export function threadRowItemNode(
         </Pressable>
       ) : (
         <View className="flex-row items-center gap-1">{badge}</View>
+      );
+      if (content.threadLink == null) return issueBadge;
+      return (
+        <View className="flex-row items-center gap-2">
+          {issueBadge}
+          {content.threadLink}
+        </View>
       );
     }
     case "pullRequest": {

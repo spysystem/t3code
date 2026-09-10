@@ -12708,5 +12708,8 @@
         "other": ["MCP 서버 확인을 ", ["count"], "회 시도함"]
       }
     ]
-  ]
+  ],
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c6605c20bec259fd": "Unable to open link",
+  "e9ab18f1136d9118": "The thread link could not be opened."
 }
