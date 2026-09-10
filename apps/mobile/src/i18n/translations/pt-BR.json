@@ -13891,5 +13891,8 @@
   "ee904ce2d9eb12e8": "Não foi possível carregar esta imagem.",
   "3b4425712658dc07": "Permita que o T3 Code adicione fotos nos Ajustes.",
   "9cbfb8fc9be6b579": ["Monitorando os pull requests ", ["references"]],
-  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente."
+  "8aa9ad39cfb09049": "O relay está limitando as atualizações de atividade do agente deste ambiente.",
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c6605c20bec259fd": "Unable to open link",
+  "e9ab18f1136d9118": "The thread link could not be opened."
 }

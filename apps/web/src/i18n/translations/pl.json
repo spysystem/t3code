@@ -24683,5 +24683,43 @@
   "483c926ca29092d2": "Download and install it manually.",
   "33e66996dd95f9f8": "Checks GitHub for SPY releases. Installation is manual.",
   "1a447f2906fbdd72": ["Could not switch to ", ["track"]],
-  "b575082fa0a5b775": "Nightly follows upstream's nightly builds. A switch installs the next newer build on that track, so moving to Stable waits for its next release."
+  "b575082fa0a5b775": "Nightly follows upstream's nightly builds. A switch installs the next newer build on that track, so moving to Stable waits for its next release.",
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c8836ea7721a8f10": "Thread links",
+  "d23261ab44b4ecca": "task ticket issue regex regular expression title link template capture project defaults",
+  "be4451ad3b46c68e": "Thread links not saved",
+  "15985cc1c203b166": "Thread links not saved on every environment",
+  "6f4a14c608596133": [
+    "Could not update ",
+    ["environments"],
+    ". Other selected environments may have saved the change."
+  ],
+  "43d43833a6eecce9": "The first matching title pattern adds a link to the thread. Environment defaults apply to projects that inherit them.",
+  "f66850fda9239134": "Replace selected rules",
+  "b3f7a7bb5f6b8a1f": "Configure links",
+  "dc6b12b33b8fa76c": "No thread links configured.",
+  "e551f4b68a55b0a5": "Use a regular expression without / delimiters. In the URL, {match} inserts the whole match; {1}, {2} insert capture groups. Matched values are URL-encoded. An empty list disables links.",
+  "9f4462f4cc59e147": ["Rule ", ["number"]],
+  "b53ae91803900ba9": ["Move rule ", ["number"], " up"],
+  "88d8597689706d29": ["Move rule ", ["number"], " down"],
+  "1640c362d6a2b9e3": ["Remove rule ", ["number"]],
+  "c58b93a7d1fc5b54": "Issue",
+  "46088f9751b894ac": "Fix issue #123",
+  "f258fb0d921e6261": "No matching link.",
+  "a514f99759ad36d0": "Enter a sample title to preview the link.",
+  "53f8d975398f2dd4": "Save links",
+  "d99a71e2071fefd0": [
+    "Update ",
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " to edit thread links with project settings."
+  ],
+  "58695764b07fd6bb": "Up",
+  "ba926bc86638daca": "Down",
+  "1384406d575b5788": "Title pattern",
+  "babab583995c0d91": "Link template",
+  "17894372adb439a9": "Add rule",
+  "5c0c5547b5e99887": "Sample thread title"
 }
