@@ -12854,5 +12854,8 @@
   "0ee67c40e79362f8": "Arbeitsordner fehlt",
   "2df76011417604dd": "Dieser Thread wird in einem leeren Ordner fortgesetzt. Der Gesprächsverlauf bleibt erhalten.",
   "9ed416604a3e6a5f": "Der Gesprächsverlauf bleibt im Thread. Die Dateien bleiben in ihrem aktuellen Ordner.",
-  "6837963e9a802a65": "Aktueller Ordner"
+  "6837963e9a802a65": "Aktueller Ordner",
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c6605c20bec259fd": "Unable to open link",
+  "e9ab18f1136d9118": "The thread link could not be opened."
 }
