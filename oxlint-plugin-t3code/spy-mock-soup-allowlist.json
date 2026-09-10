@@ -1,4 +1,5 @@
 [
   "apps/web/src/components/SpyUpdateNotification.browser.test.tsx",
-  "apps/web/src/components/desktopUpdate.toast.test.tsx"
+  "apps/web/src/components/desktopUpdate.toast.test.tsx",
+  "apps/web/src/components/settings/ThreadLinksSettings.browser.test.tsx"
 ]
