@@ -15196,5 +15196,8 @@
   "a244ed9424fae977": "Przywróć domyślne akcje przesunięcia",
   "2e7e31ce49484ffa": ["Otwiera wątek. Przesuń w lewo, aby zobaczyć akcje ", ["actions"], "."],
   "21b356f469c39669": "Nieczytane",
-  "32f0cde520fa2f89": "Otwórz automatyzację"
+  "32f0cde520fa2f89": "Otwórz automatyzację",
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c6605c20bec259fd": "Unable to open link",
+  "e9ab18f1136d9118": "The thread link could not be opened."
 }
