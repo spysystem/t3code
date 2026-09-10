@@ -5824,5 +5824,8 @@
   "7385ca17ce898a69": "Laufende Subagenten",
   "f1fe5ff1f4c8bef4": "Halte ein Element gedrückt, um es in eine andere Zeile oder zu „Ausgeblendet“ zu ziehen. Tippe auf den Titel, Branch oder Umgebung, um die Darstellung zu ändern.",
   "0d42104c6921fb4a": "Eine Zeile",
-  "c799f2ecb8c6429a": "Auf zwei Zeilen umbrechen"
+  "c799f2ecb8c6429a": "Auf zwei Zeilen umbrechen",
+  "50409c456e7ebe55": "Open {name} {match}",
+  "e0fcb9eb90aa21b2": "Unable to open link",
+  "067aed7fd2680fe1": "The thread link could not be opened."
 }

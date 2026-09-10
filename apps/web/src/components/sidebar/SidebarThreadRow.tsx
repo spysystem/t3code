@@ -6,6 +6,7 @@ import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import { formatWorktreePathForDisplay } from "../../worktreeCleanup";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { requestCustomSnooze } from "../CustomSnoozeDialog";
+import { ThreadLink, useThreadLink } from "../ThreadLink";
 import { useSupportsMultiplePullRequests } from "~/hooks/useSupportsMultiplePullRequests";
 import { useDeadlinePassed } from "~/hooks/useDeadline";
 import { resolveThreadCurrentPullRequestLink } from "@t3tools/client-runtime/thread-pull-requests";
@@ -1303,6 +1304,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       />
     </ThreadLinkBadge>
   ) : null;
+  const threadLinkTask = useThreadLink(thread);
+  const threadLinkNode = threadLinkTask ? <ThreadLink task={threadLinkTask} /> : null;
   const terminalStatusIcon = (
     <ThreadTerminalStatusButton
       threadRef={threadRef}
@@ -1574,7 +1577,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
       case "pullRequest":
         return prBadge;
       case "issues":
-        return issueBadge;
+        return issueBadge === null && threadLinkNode === null ? null : (
+          <>
+            {issueBadge}
+            {threadLinkNode}
+          </>
+        );
       case "agents":
         return (
           <span aria-hidden className="pointer-events-none inline-flex shrink-0 items-center gap-1">
@@ -1770,6 +1778,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 <T>Regenerating title</T>
               </span>
             ) : null}
+            {multiline || !shows("issues") ? null : threadLinkNode}
             {sortable?.isDragging ? (
               dragDestination
             ) : (

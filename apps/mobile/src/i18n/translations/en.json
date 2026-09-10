@@ -5826,5 +5826,8 @@
   "7385ca17ce898a69": "Running subagents",
   "f1fe5ff1f4c8bef4": "Touch and hold an item to drag it to another line, or to Hidden to hide it. Tap the title, Branch or Environment to change how it shows.",
   "0d42104c6921fb4a": "One line",
-  "c799f2ecb8c6429a": "Wrap to two lines"
+  "c799f2ecb8c6429a": "Wrap to two lines",
+  "50409c456e7ebe55": "Open {name} {match}",
+  "e0fcb9eb90aa21b2": "Unable to open link",
+  "067aed7fd2680fe1": "The thread link could not be opened."
 }
