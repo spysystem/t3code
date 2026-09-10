@@ -13743,5 +13743,8 @@
     ]
   ],
   "aee6ee218f9a6d73": "Avmarkerar denna tråd.",
-  "7e2ae05570ad9a39": "Markerar denna tråd."
+  "7e2ae05570ad9a39": "Markerar denna tråd.",
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c6605c20bec259fd": "Unable to open link",
+  "e9ab18f1136d9118": "The thread link could not be opened."
 }

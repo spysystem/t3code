@@ -13122,5 +13122,8 @@
     ]
   ],
   "aee6ee218f9a6d73": "このスレッドの選択を解除します。",
-  "7e2ae05570ad9a39": "このスレッドを選択します。"
+  "7e2ae05570ad9a39": "このスレッドを選択します。",
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c6605c20bec259fd": "Unable to open link",
+  "e9ab18f1136d9118": "The thread link could not be opened."
 }
