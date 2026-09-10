@@ -13775,5 +13775,8 @@
   "1200e62a6d540c14": [["hop"], " · 未確認"],
   "35191466396e93e0": ["今すぐ +", ["percent"], "%"],
   "eb1790e015a8b351": ["+", ["percent"], "% まもなくリセット"],
-  "8e371011c030c973": [["duration"], "後に +", ["percent"], "%"]
+  "8e371011c030c973": [["duration"], "後に +", ["percent"], "%"],
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c6605c20bec259fd": "Unable to open link",
+  "e9ab18f1136d9118": "The thread link could not be opened."
 }
