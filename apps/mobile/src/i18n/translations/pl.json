@@ -8905,5 +8905,8 @@
   "bb1270b2126e33f3": ["W środowiskach: ", ["count"]],
   "7411bdeb7cecff5d": ["Wylogować wszystkich pozostałych klientów na ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Wylogować wszystkich pozostałych klientów w środowiskach (", ["count"], ")?"],
-  "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."]
+  "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."],
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c6605c20bec259fd": "Unable to open link",
+  "e9ab18f1136d9118": "The thread link could not be opened."
 }

@@ -8716,5 +8716,8 @@
   "bb1270b2126e33f3": ["В средах: ", ["count"]],
   "7411bdeb7cecff5d": ["Выйти на всех остальных клиентах в ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Выйти на всех остальных клиентах в средах (", ["count"], ")?"],
-  "5effc6199cade99e": ["Связи с других компьютеров перестанут работать: ", ["machines"], "."]
+  "5effc6199cade99e": ["Связи с других компьютеров перестанут работать: ", ["machines"], "."],
+  "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
+  "c6605c20bec259fd": "Unable to open link",
+  "e9ab18f1136d9118": "The thread link could not be opened."
 }
