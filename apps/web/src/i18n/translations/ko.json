@@ -22219,5 +22219,20 @@
   "9b00d6e31031e409": "Native thread ID unavailable",
   "259b58c91eae5dc0": "This thread does not have a saved native provider ID.",
   "e6b2b87188f16d93": "Native thread ID copied",
-  "7acaadb2293df2e1": "Failed to copy native thread ID"
+  "7acaadb2293df2e1": "Failed to copy native thread ID",
+  "13f7a0794b7b20a7": [
+    ["pace"],
+    " · ",
+    ["used"],
+    "% used / ",
+    ["elapsed"],
+    "% of workdays elapsed"
+  ],
+  "c6ac6ee107c04c5e": [["pace"], " · ", ["used"], "% used / ", ["elapsed"], "% of window elapsed"],
+  "add4cbee171991e9": "Limit pace",
+  "01c69286f592ff5e": "Pace",
+  "437bae1028fe455b": "All days",
+  "fd883b0b9ea5c01c": "Workdays (Mon–Fri)",
+  "347fc62c09882004": "Weekly pace skips weekends in your local timezone.",
+  "fa54d1ab1188a086": "Accounts with known windows:"
 }
