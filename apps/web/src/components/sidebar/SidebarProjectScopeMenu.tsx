@@ -37,6 +37,7 @@ import {
   ComboboxTrigger,
 } from "../ui/combobox";
 import { TooltipScrollDismissArea } from "../ui/tooltip";
+import { SidebarEnvironmentFilter } from "./SidebarEnvironmentFilter";
 import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
 
 const ALL_PROJECTS_SCOPE_VALUE = "all";
@@ -76,6 +77,12 @@ export interface SidebarProjectScopeMenuProps {
   readonly onToggleProjectScopeKey: (key: string) => void;
   readonly onOpenProjectSettings: (projectGroup: SidebarProjectSnapshot) => void;
   readonly onOpenAddProject: () => void;
+  readonly environmentFilter?:
+    | {
+        readonly environmentId: string | null;
+        readonly onChange: (environmentId: string | null) => void;
+      }
+    | undefined;
 }
 
 /**
@@ -94,8 +101,10 @@ export function SidebarProjectScopeMenu({
   onToggleProjectScopeKey,
   onOpenProjectSettings,
   onOpenAddProject,
+  environmentFilter,
 }: SidebarProjectScopeMenuProps) {
   const gt = useGT();
+  const environmentFilterPopupRef = useRef<HTMLDivElement | null>(null);
   const [menuState, dispatchMenu] = useReducer(reduceSidebarProjectScopeMenuState, {
     open: false,
     query: "",
@@ -203,6 +212,17 @@ export function SidebarProjectScopeMenu({
       itemToStringLabel={labelForKey}
       open={menuState.open}
       onOpenChange={(open, eventDetails) => {
+        // The environment select is portaled outside this combobox.
+        // Its options must receive the click before either popup unmounts.
+        if (
+          !open &&
+          eventDetails.reason === "outside-press" &&
+          eventDetails.event.target instanceof Node &&
+          environmentFilterPopupRef.current?.contains(eventDetails.event.target)
+        ) {
+          eventDetails.cancel();
+          return;
+        }
         if (eventDetails.isCanceled) return;
         if (open) {
           suppressNextScopeChangeRef.current = false;
@@ -291,6 +311,21 @@ export function SidebarProjectScopeMenu({
         finalFocus={(closeType) => closeType === "keyboard"}
         render={<TooltipScrollDismissArea holdPositionOnExit />}
       >
+        {environmentFilter ? (
+          <>
+            <SidebarEnvironmentFilter
+              popupRef={environmentFilterPopupRef}
+              environmentId={environmentFilter.environmentId}
+              onChange={(environmentId) => {
+                dispatchMenu({ type: "query-changed", query: "" });
+                environmentFilter.onChange(environmentId);
+              }}
+            />
+            <div className="px-2 pt-2 text-xs font-medium text-muted-foreground">
+              <T>Project</T>
+            </div>
+          </>
+        ) : null}
         <ComboboxSearchInput
           aria-label={gt`Search projects`}
           placeholder={gt`Search projects...`}
