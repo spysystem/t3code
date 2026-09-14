@@ -24509,5 +24509,17 @@
   "b04d07a7e53f477b": "Модель OpenRouter, которая расшифровывает ваш диктант.",
   "e7099a2abf7a2773": "tts синтез речи озвучка чтение вслух голос воспроизведение Grok OpenRouter ElevenLabs",
   "9cbfb8fc9be6b579": ["Отслеживание пул-реквестов ", ["references"]],
-  "8aa9ad39cfb09049": "Relay ограничивает обновления активности агента из этой среды."
+  "8aa9ad39cfb09049": "Relay ограничивает обновления активности агента из этой среды.",
+  "61d73050a9e44506": ["SPY update available: ", ["version"], ". ", ["instructions"]],
+  "82d8dff02f05cb0a": "View release on GitHub.",
+  "d72dce17f93f9c7d": "Please try again later.",
+  "f06deb69236da244": "You're up to date",
+  "d5440d87eb90cd41": [["app"], " ", ["version"], " is the newest available version."],
+  "98ed4ab6309adba9": ["SPY update available: ", ["version"]],
+  "61686385e0959c54": "Quit T3 Code, then rerun the SPY Mac build script with --install.",
+  "7af0ef1b9a1b4385": "Download the AppImage from GitHub, then close T3 Code and run it.",
+  "483c926ca29092d2": "Download and install it manually.",
+  "33e66996dd95f9f8": "Checks GitHub for SPY releases. Installation is manual.",
+  "1a447f2906fbdd72": ["Could not switch to ", ["track"]],
+  "b575082fa0a5b775": "Nightly follows upstream's nightly builds. A switch installs the next newer build on that track, so moving to Stable waits for its next release."
 }
