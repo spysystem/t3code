@@ -20,6 +20,7 @@ import { applyLanguage, m, onLocaleChange } from "../i18n/messages.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopClientSettings from "../settings/DesktopClientSettings.ts";
 import * as DesktopUpdates from "../updates/DesktopUpdates.ts";
+import { spyUpdateInstructions } from "../updates/spyRelease.ts";
 import { pickCustomFrontend } from "./DesktopFrontendPicker.ts";
 import * as DesktopWindow from "./DesktopWindow.ts";
 
@@ -88,7 +89,29 @@ const checkForUpdatesFromMenu = Effect.gen(function* () {
   const result = yield* updates.check("menu");
   const updateState = result.state;
 
-  if (updateState.status === "up-to-date") {
+  if (updateState.manual && updateState.status === "available" && updateState.releaseUrl) {
+    const environment = yield* DesktopEnvironment.DesktopEnvironment;
+    const result = yield* electronDialog.showMessageBox({
+      type: "info",
+      title: "SPY update available",
+      message: `SPY update available: ${updateState.availableVersion}`,
+      detail: updateState.updateInstructions ?? spyUpdateInstructions(environment.platform),
+      buttons: ["View release on GitHub", "Later"],
+      cancelId: 1,
+    });
+    if (result.response === 0) {
+      const shell = yield* ElectronShell.ElectronShell;
+      if (!(yield* shell.openExternal(updateState.releaseUrl))) {
+        yield* electronDialog.showMessageBox({
+          type: "warning",
+          title: "Could not open GitHub",
+          message: "Open this release in your browser to download the installer.",
+          detail: updateState.releaseUrl,
+          buttons: ["OK"],
+        });
+      }
+    }
+  } else if (updateState.status === "up-to-date") {
     yield* electronDialog.showMessageBox({
       type: "info",
       title: m(msg("You're up to date!")),
