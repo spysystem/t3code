@@ -1,1 +1,4 @@
-[]
+[
+  "apps/web/src/components/SpyUpdateNotification.browser.test.tsx",
+  "apps/web/src/components/desktopUpdate.toast.test.tsx"
+]
