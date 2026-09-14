@@ -13240,5 +13240,17 @@
   "9a0d4e2bbb72187d": "To pick up a block, press Space or Enter. Use the arrow keys to move it, Space or Enter to drop it, and Escape to cancel.",
   "e4ed2fe1630d8098": "{item} is over {target}.",
   "b0fd34adb523d69c": "Dropped {item} at {target}.",
-  "f8dbc1bf18416476": "{item} is back in its place."
+  "f8dbc1bf18416476": "{item} is back in its place.",
+  "793facda243f3898": "SPY update available: {version}. {instructions}",
+  "e43faff8fc529aac": "View release on GitHub.",
+  "5ed8384561dc9aff": "Please try again later.",
+  "963b07a02ff326cc": "You're up to date",
+  "21facf2181d69415": "{app} {version} is the newest available version.",
+  "b319a2dd61b9388d": "SPY update available: {version}",
+  "418e9699e3ea611e": "Quit T3 Code, then rerun the SPY Mac build script with --install.",
+  "804d632404546496": "Download the AppImage from GitHub, then close T3 Code and run it.",
+  "4f563dd87bd6f192": "Download and install it manually.",
+  "9c1cbc184f9f6e4f": "Checks GitHub for SPY releases. Installation is manual.",
+  "4187c9c24def9c63": "Could not switch to {track}",
+  "d516d22d499f7606": "Nightly follows upstream's nightly builds. A switch installs the next newer build on that track, so moving to Stable waits for its next release."
 }
