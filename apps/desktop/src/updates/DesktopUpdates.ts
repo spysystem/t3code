@@ -51,6 +51,12 @@ import {
 import { desktopUpdateChannelOf } from "@t3tools/shared/cliRelease";
 import { compareSemverVersions } from "@t3tools/shared/semver";
 import {
+  checkSpyRelease,
+  isSpyDesktopVersion,
+  isSpyUpdatePlatform,
+  spyPackageUpdateInstructions,
+} from "./spyRelease.ts";
+import {
   createInitialDesktopUpdateState,
   reduceDesktopUpdateStateOnCheckFailure,
   reduceDesktopUpdateStateOnCheckStart,
@@ -419,6 +425,10 @@ export const make = Effect.gen(function* () {
   const policy = yield* DesktopUpdatePolicy.DesktopUpdatePolicy;
   // Any user can set the mock flag, so it never replaces an administrator's update source.
   const mockUpdates = config.mockUpdates && policy.message === null;
+  // Windows installs SPY releases with electron-updater from the fork's GitHub releases, on
+  // either track; Linux and Mac only check for Stable ones (spyRelease.ts).
+  const spyRelease = isSpyDesktopVersion(environment.appVersion);
+  const manualUpdates = spyRelease && environment.platform !== "win32";
 
   const activeUpdateActionRef = yield* Ref.make<Option.Option<UpdateAction>>(Option.none());
   const installRunningBackendsRef = yield* Ref.make<
@@ -480,15 +490,17 @@ export const make = Effect.gen(function* () {
     );
 
   // electron-updater uses this marker to install .deb updates with dpkg.
-  const isDebPackage =
+  // SPY's .deb and .rpm carry it too, and their update text names the package manager.
+  const linuxPackageType =
     environment.platform === "linux" && environment.isPackaged
       ? yield* fileSystem
           .readFileString(environment.path.join(environment.resourcesPath, "package-type"))
           .pipe(
-            Effect.map((packageType) => packageType.trim() === "deb"),
-            Effect.orElseSucceed(() => false),
+            Effect.map((packageType) => packageType.trim()),
+            Effect.orElseSucceed(() => null),
           )
-      : false;
+      : null;
+  const isDebPackage = linuxPackageType === "deb";
 
   const officialFeed = Option.exists(
     appUpdateYmlConfig,
@@ -512,6 +524,19 @@ export const make = Effect.gen(function* () {
     ));
 
   const resolveDisabledReason = Effect.sync(() => {
+    if (manualUpdates) {
+      return Option.fromNullishOr(
+        policy.mode === "off"
+          ? (policy.message ?? "Updates are turned off on this machine.")
+          : environment.isDevelopment || !environment.isPackaged
+            ? "SPY update checks are only available in packaged production builds."
+            : config.disableAutoUpdate
+              ? "Update checks are disabled by the T3CODE_DISABLE_AUTO_UPDATE setting."
+              : !isSpyUpdatePlatform(environment.platform, environment.runtimeInfo.appArch)
+                ? "SPY update checks currently support Linux x64 and Apple Silicon Mac builds."
+                : null,
+      );
+    }
     return Option.fromNullishOr(
       getAutoUpdateDisabledReason({
         policy,
@@ -543,7 +568,8 @@ export const make = Effect.gen(function* () {
         if (desktopUpdateChannelOf(version) !== state.channel) return false;
         if (Option.isSome(floor) && compareSemverVersions(version, floor.value) < 0) return false;
         // Manual checks follow the saved track without a reinstall or a downgrade.
-        if (manualInstall) return compareSemverVersions(version, environment.appVersion) > 0;
+        if (manualInstall || spyRelease)
+          return compareSemverVersions(version, environment.appVersion) > 0;
         return (
           Option.isSome(floor) || desktopUpdateChannelOf(environment.appVersion) === state.channel
         );
@@ -555,7 +581,7 @@ export const make = Effect.gen(function* () {
   const noOfferState = (state: DesktopUpdateState, checkedAt: string) =>
     Effect.map(Ref.get(releaseFloorRef), (floor) => {
       const buildChannel = desktopUpdateChannelOf(environment.appVersion);
-      if (manualInstall || Option.isSome(floor) || buildChannel === state.channel) {
+      if (manualInstall || spyRelease || Option.isSome(floor) || buildChannel === state.channel) {
         return reduceDesktopUpdateStateOnNoUpdate(state, checkedAt);
       }
       const blocked = channelBlockedReason(buildChannel);
@@ -676,6 +702,30 @@ export const make = Effect.gen(function* () {
       }
       yield* logUpdaterInfo("checking for updates", { reason });
 
+      if (manualUpdates) {
+        const checkedAt = yield* currentIsoTimestamp;
+        return yield* checkSpyRelease(environment.appVersion, environment.platform).pipe(
+          Effect.flatMap((release) =>
+            updateState((current) => {
+              const { releaseUrl: _previousUrl, ...base } = current;
+              return release
+                ? {
+                    ...reduceDesktopUpdateStateOnUpdateAvailable(base, release.version, checkedAt),
+                    releaseUrl: release.url,
+                  }
+                : reduceDesktopUpdateStateOnNoUpdate(base, checkedAt);
+            }),
+          ),
+          Effect.as(true),
+          Effect.catchTags({
+            SpyReleaseCheckError: (error) =>
+              updateState((current) =>
+                reduceDesktopUpdateStateOnCheckFailure(current, error.message, checkedAt),
+              ).pipe(Effect.as(true)),
+          }),
+        );
+      }
+
       return yield* runUpdaterCheck(allowDowngrade).pipe(
         Effect.andThen(Ref.set(lastCheckFailedRef, false)),
         Effect.as(true),
@@ -720,6 +770,7 @@ export const make = Effect.gen(function* () {
     refresh: boolean,
     minimumVersion?: string,
   ) {
+    if (manualUpdates) return { accepted: false, completed: false };
     const admission = yield* Effect.scoped(
       admitAfterCheck(
         Effect.gen(function* () {
@@ -1117,7 +1168,7 @@ export const make = Effect.gen(function* () {
   const installWithExpectedVersion = Effect.fn("desktop.updates.install")(function* (
     expectedVersion?: string,
   ) {
-    if (yield* Ref.get(desktopState.quitting)) {
+    if (manualUpdates || (yield* Ref.get(desktopState.quitting))) {
       return {
         accepted: false,
         completed: false,
@@ -1224,7 +1275,10 @@ export const make = Effect.gen(function* () {
       Effect.sleep(AUTO_UPDATE_STARTUP_DELAY).pipe(Effect.andThen(poll)),
     );
     yield* forkPoller("poll", (poll) =>
-      Effect.sleep(AUTO_UPDATE_POLL_INTERVAL).pipe(Effect.andThen(poll), Effect.forever),
+      Effect.sleep(manualUpdates ? "4 hours" : AUTO_UPDATE_POLL_INTERVAL).pipe(
+        Effect.andThen(poll),
+        Effect.forever,
+      ),
     );
     // A machine that slept through releases checks when it wakes, not at the next interval.
     const resumes = yield* Queue.sliding<void>(1);
@@ -1445,6 +1499,19 @@ export const make = Effect.gen(function* () {
       Effect.flatMap((state) => resolveStateDisabledReason(state.channel)),
     ),
     configure: Effect.gen(function* () {
+      if (manualUpdates) {
+        const disabledReason = yield* resolveDisabledReason;
+        const enabled = Option.isNone(disabledReason);
+        const updateInstructions = spyPackageUpdateInstructions(linuxPackageType);
+        yield* setState({
+          ...createBaseUpdateState("latest", disabledReason, false, environment),
+          manual: true,
+          ...(updateInstructions ? { updateInstructions } : {}),
+        });
+        yield* Ref.set(updaterConfiguredRef, enabled);
+        if (enabled) yield* startUpdatePollers;
+        return;
+      }
       const context = yield* Effect.context<never>();
       // Runs synchronously up to the first await, so a check's outcome is applied before the
       // check's promise resolves and wakes the actions waiting on it.
@@ -1488,6 +1555,7 @@ export const make = Effect.gen(function* () {
       }
 
       const settings = yield* desktopSettings.get;
+      const channel = settings.updateChannel;
       const disabledReason = yield* resolveDisabledReason;
       // A blocked nightly channel still lets the user switch back to stable, so it stays updatable.
       yield* Ref.set(
@@ -1496,8 +1564,8 @@ export const make = Effect.gen(function* () {
       );
       yield* setState(
         yield* baseUpdateState(
-          settings.updateChannel,
-          Option.orElse(disabledReason, () => channelBlockedReason(settings.updateChannel)),
+          channel,
+          Option.orElse(disabledReason, () => channelBlockedReason(channel)),
         ),
       );
       if (Option.isSome(disabledReason)) {
@@ -1517,7 +1585,7 @@ export const make = Effect.gen(function* () {
 
       yield* electronUpdater.setAutoDownload(false);
       yield* electronUpdater.setAutoInstallOnAppQuit(false);
-      yield* applyAutoUpdaterChannel(settings.updateChannel);
+      yield* applyAutoUpdaterChannel(channel);
       yield* electronUpdater.setDisableDifferentialDownload(
         isArm64HostRunningIntelBuild(environment.runtimeInfo),
       );
@@ -1558,6 +1626,7 @@ export const make = Effect.gen(function* () {
       nextChannel: DesktopUpdateChannel,
       options?: { readonly minimumVersion?: string | undefined },
     ) {
+      if (manualUpdates) return yield* Ref.get(updateStateRef);
       yield* Effect.annotateCurrentSpan({ channel: nextChannel });
       if (Option.isSome(channelBlockedReason(nextChannel))) {
         return yield* new DesktopUpdateChannelManagedError({
@@ -1616,7 +1685,7 @@ export const make = Effect.gen(function* () {
         yield* checkForUpdates(
           "channel-change",
           "held",
-          nextChannel !== desktopUpdateChannelOf(environment.appVersion),
+          !spyRelease && nextChannel !== desktopUpdateChannelOf(environment.appVersion),
         );
         return yield* Ref.get(updateStateRef);
       }).pipe(Effect.ensuring(finishUpdateAction("channel")));
