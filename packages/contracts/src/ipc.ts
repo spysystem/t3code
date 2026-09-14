@@ -282,6 +282,9 @@ export interface DesktopRuntimeInfo {
 export interface DesktopUpdateState {
   /** In-app installation is enabled. Only status "disabled" rules out release checks too. */
   enabled: boolean;
+  manual?: boolean;
+  releaseUrl?: string;
+  updateInstructions?: string;
   status: DesktopUpdateStatus;
   channel: DesktopUpdateChannel;
   currentVersion: string;
@@ -329,6 +332,9 @@ export const DesktopUpdateReleaseNoteSchema = Schema.Struct({
 
 export const DesktopUpdateStateSchema = Schema.Struct({
   enabled: Schema.Boolean,
+  manual: Schema.optionalKey(Schema.Boolean),
+  releaseUrl: Schema.optionalKey(Schema.String),
+  updateInstructions: Schema.optionalKey(Schema.String),
   status: DesktopUpdateStatusSchema,
   channel: DesktopUpdateChannelSchema,
   currentVersion: Schema.String,
