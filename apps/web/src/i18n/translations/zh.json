@@ -21545,5 +21545,8 @@
   "437bae1028fe455b": "All days",
   "fd883b0b9ea5c01c": "Workdays (Mon–Fri)",
   "347fc62c09882004": "Weekly pace skips weekends in your local timezone.",
-  "fa54d1ab1188a086": "Accounts with known windows:"
+  "fa54d1ab1188a086": "Accounts with known windows:",
+  "8c42fc4f27628319": "Clear environment filter",
+  "c4664e872a13bbbb": "Filter threads by environment",
+  "cc5d2f5ce8ee576e": "Environment"
 }
