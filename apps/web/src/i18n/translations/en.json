@@ -23187,5 +23187,8 @@
   "9b00d6e31031e409": "Native thread ID unavailable",
   "259b58c91eae5dc0": "This thread does not have a saved native provider ID.",
   "e6b2b87188f16d93": "Native thread ID copied",
-  "7acaadb2293df2e1": "Failed to copy native thread ID"
+  "7acaadb2293df2e1": "Failed to copy native thread ID",
+  "8c42fc4f27628319": "Clear environment filter",
+  "c4664e872a13bbbb": "Filter threads by environment",
+  "cc5d2f5ce8ee576e": "Environment"
 }
