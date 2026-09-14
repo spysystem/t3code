@@ -2,6 +2,7 @@ import { scopedIdleCompaction } from "@t3tools/client-runtime/provider-advanced"
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { useAtomValue } from "@effect/atom-react";
+import { openDesktopUpdateReleaseNotes, showManualUpdateCheckResult } from "../desktopUpdate.toast";
 import { NotificationSettings } from "./NotificationSettings";
 import { TelemetrySettings } from "./TelemetrySettings";
 import { SidebarNavigationSettings } from "./SidebarNavigationSettings";
@@ -52,6 +53,7 @@ import {
   getDesktopUpdateDisabledReason,
   isDesktopUpdateButtonDisabled,
   manualUpdateGuidance,
+  isSpyDesktopVersion,
   resolveDesktopUpdateButtonAction,
 } from "../../components/desktopUpdate.logic";
 import { ProviderModelPicker } from "../chat/ProviderModelPicker";
@@ -136,6 +138,7 @@ import { BackgroundActivitySettingsRow } from "./BackgroundActivitySettings";
 import { AdvancedSettings } from "./AdvancedSettings";
 import { PullRequestLinksOpenInAppSetting } from "./IntegrationsSettings";
 import { StorageCleanupSections } from "./StorageSettings";
+import { SpyUpdateTrackSetting } from "./SpyUpdateTrackSetting";
 import { UpdateTrackSwitchDialog } from "./UpdateTrackSwitchDialog";
 import { environmentIdsKey } from "~/state/environmentAtomList";
 import { environmentSessionStatesAtom } from "~/state/session";
@@ -236,6 +239,11 @@ function AboutVersionSection() {
 
     const action = updateState ? resolveDesktopUpdateButtonAction(updateState) : "none";
 
+    if (action === "release" && updateState?.releaseUrl) {
+      await openDesktopUpdateReleaseNotes(bridge, updateState.releaseUrl);
+      return;
+    }
+
     if (action === "download") {
       void downloadLocalUpdate(bridge, { notifyDownloaded: false });
       return;
@@ -255,6 +263,10 @@ function AboutVersionSection() {
     void bridge
       .checkForUpdate()
       .then((result) => {
+        if (result.state.manual) {
+          showManualUpdateCheckResult(result, messages);
+          return;
+        }
         if (!result.checked) {
           toastManager.add(
             stackedThreadToast({
@@ -295,7 +307,11 @@ function AboutVersionSection() {
       ? !canCheckForUpdate(updateState)
       : isDesktopUpdateButtonDisabled(updateState);
 
-  const actionLabel: Record<string, string> = { download: gt`Download`, install: gt`Install` };
+  const actionLabel: Record<string, string> = {
+    download: gt`Download`,
+    install: gt`Install`,
+    release: gt`View release on GitHub`,
+  };
   const statusLabel: Record<string, string> = {
     checking: gt`Checking…`,
     downloading: gt`Downloading…`,
@@ -304,28 +320,33 @@ function AboutVersionSection() {
   };
   const buttonLabel =
     actionLabel[action] ?? statusLabel[updateState?.status ?? ""] ?? gt`Check for Updates`;
-  const description =
-    updateState?.status === "manual" && updateState.availableVersion && !updatesDenial ? (
-      <>
-        {gt`Update ${{ version: updateState.availableVersion }} available`}.{" "}
-        {messages(manualUpdateGuidance)}{" "}
-        <Button
-          size="xs"
-          variant="link"
-          onClick={() =>
-            void ensureLocalApi().shell.openExternal(desktopDownloadPage(updateState.channel))
-          }
-        >
-          <T>Open downloads</T>
-        </Button>
-      </>
-    ) : updateState?.enabled === false && disabledReason === null ? (
-      messages(manualUpdateGuidance)
-    ) : action === "download" || action === "install" ? (
-      gt`Update available.`
+  const description = updateState?.manual ? (
+    action === "release" ? (
+      gt`SPY update available: ${{ version: updateState.availableVersion ?? "" }}. ${{ instructions: updateState.updateInstructions ?? gt`Download and install it manually.` }}`
     ) : (
-      (disabledReason ?? gt`Current version of the application.`)
-    );
+      gt`Checks GitHub for SPY releases. Installation is manual.`
+    )
+  ) : updateState?.status === "manual" && updateState.availableVersion && !updatesDenial ? (
+    <>
+      {gt`Update ${{ version: updateState.availableVersion }} available`}.{" "}
+      {messages(manualUpdateGuidance)}{" "}
+      <Button
+        size="xs"
+        variant="link"
+        onClick={() =>
+          void ensureLocalApi().shell.openExternal(desktopDownloadPage(updateState.channel))
+        }
+      >
+        <T>Open downloads</T>
+      </Button>
+    </>
+  ) : updateState?.enabled === false && disabledReason === null ? (
+    messages(manualUpdateGuidance)
+  ) : action === "download" || action === "install" ? (
+    gt`Update available.`
+  ) : (
+    (disabledReason ?? gt`Current version of the application.`)
+  );
 
   return (
     <>
@@ -352,7 +373,7 @@ function AboutVersionSection() {
           </Tooltip>
         }
       />
-      {hasDesktopBridge ? (
+      {hasDesktopBridge && !(updateState && isSpyDesktopVersion(updateState.currentVersion)) ? (
         <SettingsRow
           {...setting("update-track")}
           description={
@@ -456,6 +477,8 @@ function AboutVersionSection() {
             </Select>
           }
         />
+      ) : updateState && !updateState.manual ? (
+        <SpyUpdateTrackSetting channel={selectedUpdateChannel} disabled={updateRun !== null} />
       ) : null}
       {hasDesktopBridge ? <CliCommandSettingsRow /> : null}
       {switchChannel === null ? null : (
