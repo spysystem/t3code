@@ -15124,7 +15124,15 @@
   "e05df18a60c4310e": "共有ポリシー",
   "1a242d5421628927": "購読した間隔が経過した後に、バックグラウンド作業を実行してよいかを制御します。",
   "77fdf9a4e5c0285d": "リモートブランチの状態をバックグラウンドで更新します。",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "秒" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "秒"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "プロバイダーの状態確認の間隔",
   "bae66b38e31db722": "プロバイダーの利用可否、バージョン、認証状態を更新します。モデルカタログの更新はプロバイダーの更新確認に従います。",
   "4105164e21ea3baf": "ホストの電源モニター",
@@ -22314,6 +22322,24 @@
   "aefb74928bd5de6a": "対応済みにする",
   "4412f47232ce48f8": "引き継ぐ",
   "079c938b15263152": [
-    ["count", "plural", { "other": ["プルリクエストのあるスレッド ", ["shown"], " 件"] }]
-  ]
+    [
+      "count",
+      "plural",
+      {
+        "other": ["プルリクエストのあるスレッド ", ["shown"], " 件"]
+      }
+    ]
+  ],
+  "61d73050a9e44506": ["SPY update available: ", ["version"], ". ", ["instructions"]],
+  "82d8dff02f05cb0a": "View release on GitHub.",
+  "d72dce17f93f9c7d": "Please try again later.",
+  "f06deb69236da244": "You're up to date",
+  "d5440d87eb90cd41": [["app"], " ", ["version"], " is the newest available version."],
+  "98ed4ab6309adba9": ["SPY update available: ", ["version"]],
+  "61686385e0959c54": "Quit T3 Code, then rerun the SPY Mac build script with --install.",
+  "7af0ef1b9a1b4385": "Download the AppImage from GitHub, then close T3 Code and run it.",
+  "483c926ca29092d2": "Download and install it manually.",
+  "33e66996dd95f9f8": "Checks GitHub for SPY releases. Installation is manual.",
+  "1a447f2906fbdd72": ["Could not switch to ", ["track"]],
+  "b575082fa0a5b775": "Nightly follows upstream's nightly builds. A switch installs the next newer build on that track, so moving to Stable waits for its next release."
 }
