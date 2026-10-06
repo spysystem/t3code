@@ -339,6 +339,10 @@ export function createThreadEnvironmentAtoms<R, E>(
           `history:${JSON.stringify([environmentId, input.threadId])}`,
       },
     }),
+    getNativeThreadId: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:commands:thread:get-native-thread-id",
+      tag: WS_METHODS.providerGetNativeThreadId,
+    }),
     uploadFeedback: inThreadOrder(
       createEnvironmentRpcCommand(runtime, {
         label: "environment-data:commands:thread:upload-feedback",
