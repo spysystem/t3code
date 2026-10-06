@@ -36,6 +36,7 @@ export type ThreadActionMenuId =
   | "copy-branch"
   | "copy-thread"
   | "copy-thread-id"
+  | "copy-native-thread-id"
   | "archive"
   | "delete";
 
@@ -178,6 +179,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "copy-branch",
     "copy-thread",
     "copy-thread-id",
+    "copy-native-thread-id",
   ].includes(action);
 }
 
@@ -300,6 +302,7 @@ function copyChildren(
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   return [
     { id: "copy-thread-id", label: resolve(msg("Thread ID")), icon: "hash" },
+    { id: "copy-native-thread-id", label: resolve(msg("Native thread ID")), icon: "hash" },
     ...(branch
       ? [
           {

@@ -8,6 +8,7 @@ import {
   NodeId,
   ProjectId,
   ProviderSessionId,
+  ProviderThreadId,
   RunId,
   ThreadId,
   TurnItemId,
@@ -58,6 +59,7 @@ import { isAtomCommandOutcomeUnknown } from "../state/runtime.ts";
 import {
   confirmSideChatTurn,
   forkSideChat,
+  getNativeThreadId,
   interruptThreadTurn,
   promoteQueuedRun,
   revertThreadCheckpoint,
@@ -165,6 +167,48 @@ const makeSupervisor = Effect.fn("TestEnvironmentCommands.makeSupervisor")(funct
 });
 
 describe("V2 environment commands", () => {
+  it.effect("reads only provider threads and copies the active native ID across handoffs", () =>
+    Effect.gen(function* () {
+      const driver = ProviderDriverKind.make("codex");
+      const providerThreads = ["first", "last"].map((id) => ({
+        id: ProviderThreadId.make(id),
+        driver,
+        providerInstanceId: v2Projection.thread.providerInstanceId,
+        providerSessionId: null,
+        appThreadId: v2ThreadId,
+        ownerNodeId: null,
+        nativeThreadRef: { driver, nativeId: `native-${id}`, strength: "strong" as const },
+        nativeConversationHeadRef: null,
+        status: "idle" as const,
+        firstRunOrdinal: 1,
+        lastRunOrdinal: 1,
+        handoffIds: [],
+        forkedFrom: null,
+        pendingBackgroundTasks: [],
+        createdAt: v2Now,
+        updatedAt: v2Now,
+      }));
+      for (const activeProviderThreadId of [ProviderThreadId.make("first"), null]) {
+        const projectionInputs: OrchestrationV2GetThreadProjectionInput[] = [];
+        const supervisor = yield* makeSupervisor({
+          commands: [],
+          projects: [],
+          projectionInputs,
+          projection: {
+            ...v2Projection,
+            thread: { ...v2Projection.thread, activeProviderThreadId },
+            providerThreads,
+          },
+        });
+        const id = yield* getNativeThreadId({ threadId: v2ThreadId }).pipe(
+          Effect.provideService(EnvironmentSupervisor.EnvironmentSupervisor, supervisor),
+        );
+        expect(id).toBe(activeProviderThreadId === null ? "native-last" : "native-first");
+        expect(projectionInputs[0]?.fields).toEqual(["providerThreads"]);
+      }
+    }),
+  );
+
   it.effect("distinguishes sending a selected queued message from resuming queue order", () =>
     Effect.gen(function* () {
       const commands: OrchestrationV2Command[] = [];
