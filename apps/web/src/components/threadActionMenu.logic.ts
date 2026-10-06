@@ -34,6 +34,7 @@ export type ThreadActionMenuId =
   | "copy-branch"
   | "copy-thread"
   | "copy-thread-id"
+  | "copy-native-thread-id"
   | "archive"
   | "delete";
 
@@ -131,6 +132,7 @@ export interface ThreadActionMenuState {
     readonly snooze: boolean;
     readonly pinning: boolean;
     readonly titleRegeneration: boolean;
+    readonly nativeThreadId?: boolean;
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   /** Guest links need their own grant, so the caller checks it instead of `canOperate`. */
@@ -265,9 +267,19 @@ function snoozeChildren(
 function copyChildren(
   branch: string | null,
   resolve: MessageResolver,
+  nativeThreadId?: boolean,
 ): ReadonlyArray<ContextMenuItem<ThreadActionMenuId>> {
   return [
     { id: "copy-thread-id", label: resolve(msg("Thread ID")), icon: "hash" },
+    ...(nativeThreadId
+      ? [
+          {
+            id: "copy-native-thread-id" as const,
+            label: resolve(msg("Native thread ID")),
+            icon: "hash",
+          },
+        ]
+      : []),
     {
       id: "copy-thread",
       label: resolve(msg({ context: "copy a link to the thread" })`Thread link`),
@@ -485,7 +497,9 @@ export function buildSidebarThreadMenuItems(
       {
         id: "copy",
         label: resolve(msg({ context: "submenu of things to copy" })`Copy`),
-        children: copyChildren(state.branch, resolve).map(({ icon: _icon, ...child }) => child),
+        children: copyChildren(state.branch, resolve, state.supports.nativeThreadId).map(
+          ({ icon: _icon, ...child }) => child,
+        ),
       },
     ],
     [
@@ -654,7 +668,7 @@ export function buildThreadActionMenuItems(
       label: resolve(msg({ context: "submenu of things to copy" })`Copy`),
       icon: "copy",
       separatorBefore: true,
-      children: copyChildren(state.branch, resolve),
+      children: copyChildren(state.branch, resolve, state.supports.nativeThreadId),
     },
     { id: "project-settings", label: resolve(msg("Project settings")), icon: "settings" },
     {
