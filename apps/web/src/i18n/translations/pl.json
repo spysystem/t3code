@@ -24721,5 +24721,13 @@
   "1384406d575b5788": "Title pattern",
   "babab583995c0d91": "Link template",
   "17894372adb439a9": "Add rule",
-  "5c0c5547b5e99887": "Sample thread title"
+  "5c0c5547b5e99887": "Sample thread title",
+  "272d78fedaae4dfd": "Native thread ID",
+  "f8e0d0f37b40e6ac": "Clipboard API is unavailable while copying the native thread ID.",
+  "4d1a0b503f9c3743": "Failed to copy the native thread ID to the clipboard.",
+  "d10bf62ff1218f8b": "Failed to read native thread ID",
+  "9b00d6e31031e409": "Native thread ID unavailable",
+  "259b58c91eae5dc0": "This thread does not have a saved native provider ID.",
+  "e6b2b87188f16d93": "Native thread ID copied",
+  "7acaadb2293df2e1": "Failed to copy native thread ID"
 }
