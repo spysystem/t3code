@@ -46,6 +46,7 @@ import {
   interruptThreadTurn,
   forkSideChat,
   forkThreadFromRun,
+  getNativeThreadId,
   markThreadUnread,
   mergeThreadBack,
   promoteQueuedRun,
@@ -407,6 +408,10 @@ export function createThreadEnvironmentAtoms<R, E>(
         key: ({ environmentId, input }) =>
           `history:${JSON.stringify([environmentId, input.threadId])}`,
       },
+    }),
+    getNativeThreadId: createEnvironmentCommand(runtime, {
+      label: "environment-data:commands:thread:get-native-thread-id",
+      execute: getNativeThreadId,
     }),
     uploadFeedback: inThreadOrder(
       createEnvironmentRpcCommand(runtime, {

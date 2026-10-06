@@ -524,6 +524,18 @@ const getProjection = (
     ...options,
   });
 
+export const getNativeThreadId = Effect.fn("EnvironmentCommands.getNativeThreadId")(
+  function* (input: { readonly threadId: ThreadId }) {
+    const { thread, providerThreads } = yield* getProjection(input.threadId, {
+      fields: ["providerThreads"],
+    });
+    const providerThread =
+      providerThreads.find((candidate) => candidate.id === thread.activeProviderThreadId) ??
+      providerThreads.at(-1);
+    return providerThread?.nativeThreadRef?.nativeId ?? null;
+  },
+);
+
 // A dispatch uses the mode at commit time. Replaying after a lost reply could start a
 // new run under permissions another client raised, so recovery only reads the original run.
 export const confirmSideChatTurn = Effect.fn("EnvironmentCommands.confirmSideChatTurn")(

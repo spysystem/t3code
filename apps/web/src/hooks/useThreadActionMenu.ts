@@ -70,6 +70,7 @@ import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell
 import { hasUnseenCompletion } from "@t3tools/client-runtime/state/thread-status";
 import { useUiStateStore } from "../uiStateStore";
 import { useCopyToClipboard } from "./useCopyToClipboard";
+import { useCopyNativeThreadId } from "./useCopyNativeThreadId";
 import { type NewThreadHandler, useNewThreadHandler } from "./useHandleNewThread";
 import {
   canRemoveFromCaptain,
@@ -147,6 +148,7 @@ export function useThreadActionMenu(input: {
     reportFailure: false,
   });
   const handleNewThread = useNewThreadHandler();
+  const copyNativeThreadId = useCopyNativeThreadId();
   const confirmThreadDelete = useClientSettings((s) => s.confirmThreadDelete);
   const confirmThreadArchive = useClientSettings((s) => s.confirmThreadArchive);
   const timestampFormat = useClientSettings((s) => s.timestampFormat);
@@ -450,6 +452,9 @@ export function useThreadActionMenu(input: {
           return;
         case "copy-thread-id":
           copyThreadIdToClipboard(thread.id, { threadId: thread.id });
+          return;
+        case "copy-native-thread-id":
+          await copyNativeThreadId(threadRef);
           return;
         case "archive": {
           if (confirmThreadArchive) {
