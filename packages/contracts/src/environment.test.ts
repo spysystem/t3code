@@ -1,7 +1,12 @@
 import * as Schema from "effect/Schema";
+import * as Struct from "effect/Struct";
 import { describe, expect, it } from "vite-plus/test";
 
-import { ExecutionEnvironmentDescriptor, RepositoryIdentityLocator } from "./environment.ts";
+import {
+  ExecutionEnvironmentCapabilities,
+  ExecutionEnvironmentDescriptor,
+  RepositoryIdentityLocator,
+} from "./environment.ts";
 
 const decodeDescriptor = Schema.decodeUnknownSync(ExecutionEnvironmentDescriptor);
 const encodeLocator = Schema.encodeUnknownSync(RepositoryIdentityLocator);
@@ -49,6 +54,19 @@ describe("ExecutionEnvironmentDescriptor", () => {
         }).capabilities.serverInstallation,
       ).toBeUndefined();
     }
+  });
+  it("keeps native thread identity optional and compatible with the preceding client schema", () => {
+    expect(decodeDescriptor(descriptor).capabilities.nativeThreadId).toBeUndefined();
+    const current = {
+      ...descriptor,
+      capabilities: { ...descriptor.capabilities, nativeThreadId: true },
+    };
+    expect(decodeDescriptor(current).capabilities.nativeThreadId).toBe(true);
+    const previous = ExecutionEnvironmentDescriptor.mapFields((fields) => ({
+      ...fields,
+      capabilities: ExecutionEnvironmentCapabilities.mapFields(Struct.omit(["nativeThreadId"])),
+    }));
+    expect(Schema.decodeSync(previous)(current)).toEqual(descriptor);
   });
 });
 
