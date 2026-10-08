@@ -25,6 +25,15 @@ For a missing workspace, restore it and choose **Check again**, **Choose folder*
 - Pin or drag threads to reorder them. On mobile use **Arrange threads**. **Settings → General → Working section** moves busy threads out of Active until they finish or need you. **Boring sidebar (group by project)** disables this and manual thread ordering.
 - Enable **Settings → Labs → Thread groups** on each machine. From the thread menu choose **Add to group**, **Move to group** or **Remove from group** (long-press → **More** on mobile). Use the group menu to start a thread, edit or ungroup. Reopen a settled member to find a fully settled group. Joining an entirely snoozed group can snooze the new member too.
 
+## Keep support work apart
+
+On web and desktop, the switch at the top of the sidebar shows one space at a time: **Development** or **Dev support**. The command palette's **Switch to** action flips it too.
+
+- **Badge**: The hidden space counts its threads that wait on you: an approval, a question, a ready plan, or a finished turn you have not opened. Settled and snoozed threads do not count.
+- **Where threads land**: A thread you start lands in the space the sidebar shows. A thread started from another thread, such as a fork or a thread an agent launches, keeps that thread's space. Threads started from mobile or by scheduled tasks land in Development.
+- **Move a thread**: Choose **Move to Dev support** or **Move to Development** from its menu; it keeps its place in the list. Opening a thread from the other space, for example from a notification, switches the sidebar to that space.
+- The switch appears once a connected environment supports spaces. Mobile lists threads from both spaces together.
+
 ## Settle, snooze, and archive
 
 Use the thread menu. On web and desktop, `mod+z` undoes a change while the notice is visible.

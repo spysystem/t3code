@@ -49,6 +49,7 @@ import {
   OrchestrationV2SubagentJson as OrchestrationV2SubagentJsonSchema,
   OrchestrationV2TurnItemJson as OrchestrationV2TurnItemJsonSchema,
   ORCHESTRATION_V2_HANDOFF_BLOCKING_RUN_STATUSES,
+  isOrchestrationV2ThreadSpaceMove,
   orchestrationV2RunWorkStartedAt,
   type OrchestrationV2ThreadLinkMetadata,
   type OrchestrationV2SearchThreadInput,
@@ -917,6 +918,7 @@ export type ActiveThreadListEntry = Pick<
   | "settledOverride"
   | "settledAt"
   | "snoozedUntil"
+  | "space"
   | "updatedAt"
 > & {
   /** The shell's status when no live work can change it. Absent when only the shell can tell. */
@@ -1732,7 +1734,6 @@ export function applyToProjection(
     case "thread.pinned":
     case "thread.unpinned":
     case "thread.pin-reordered":
-    case "thread.metadata-updated":
     case "thread.runtime-mode-updated":
     case "thread.interaction-mode-updated":
     case "thread.model-selection-updated":
@@ -1752,6 +1753,11 @@ export function applyToProjection(
         ...base,
         thread: event.payload,
         updatedAt: event.payload.updatedAt,
+      };
+    case "thread.metadata-updated":
+      return {
+        ...(isOrchestrationV2ThreadSpaceMove(projection.thread, event.payload) ? projection : base),
+        thread: event.payload,
       };
     case "thread.visited":
     case "thread.marked-unread":
@@ -2909,6 +2915,7 @@ export function threadShellFromProjection(
     pinnedAt: projection.thread.pinnedAt ?? null,
 
     autoSettleDisabledAt: projection.thread.autoSettleDisabledAt ?? null,
+    ...(projection.thread.space === undefined ? {} : { space: projection.thread.space }),
     pinOrderKey: projection.thread.pinOrderKey ?? null,
     ...(projection.thread.group ? { group: projection.thread.group } : {}),
     ...(projection.thread.captain ? { captain: projection.thread.captain } : {}),
@@ -3201,6 +3208,7 @@ function shellFromState(input: {
     pinnedAt: input.state.thread.pinnedAt ?? null,
 
     autoSettleDisabledAt: input.state.thread.autoSettleDisabledAt ?? null,
+    ...(input.state.thread.space === undefined ? {} : { space: input.state.thread.space }),
     pinOrderKey: input.state.thread.pinOrderKey ?? null,
     ...(input.state.thread.group ? { group: input.state.thread.group } : {}),
     ...(input.state.thread.captain ? { captain: input.state.thread.captain } : {}),
@@ -16134,6 +16142,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         readonly settled_override: string | null;
         readonly settled_at: string | null;
         readonly snoozed_until: string | null;
+        readonly space: string | null;
         readonly may_be_live?: number;
         readonly presented_status?: string | null;
         readonly last_executed_status?: string | null;
@@ -16153,7 +16162,8 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           ${indexedField("$.delegatedFrom.title")} AS delegated_from_title,
           ${indexedField("$.settledOverride")} AS settled_override,
           ${indexedField("$.settledAt")} AS settled_at,
-          ${indexedField("$.snoozedUntil")} AS snoozed_until
+          ${indexedField("$.snoozedUntil")} AS snoozed_until,
+          ${indexedField("$.space")} AS space
           ${statuses === undefined ? sql`` : knownStatusColumns(archived === true)}
         FROM orchestration_v2_projection_threads t ${index}
         WHERE t.deleted_at IS NULL
@@ -16191,6 +16201,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
             : null,
         settledAt: row.settled_at === null ? null : DateTime.makeUnsafe(row.settled_at),
         snoozedUntil: row.snoozed_until === null ? null : DateTime.makeUnsafe(row.snoozed_until),
+        ...(row.space === "support" || row.space === "development" ? { space: row.space } : {}),
         updatedAt: DateTime.makeUnsafe(row.updated_at),
         // A usage-limited run can present as failed over a newer one, which only the shell decides.
         ...(row.may_be_live !== 0 ||

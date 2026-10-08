@@ -62,6 +62,7 @@ vi.mock("../state/entities", () => ({
   readEnvironmentCaptainsEnabled: () => false,
   readEnvironmentServerConfigLoaded: () => true,
   readEnvironmentSupportsAutoSettleOptOut: () => true,
+  readEnvironmentSupportsSpaces: () => true,
   readThreadShell: () => ({
     id: "thread",
     environmentId: "secondary",
