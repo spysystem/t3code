@@ -261,6 +261,8 @@ export interface EnvironmentThreadShell {
     | null;
   readonly pinnedAt: string | null;
   readonly autoSettleDisabledAt?: string | null;
+  /** Absent means "development"; see `threadSpaceOf`. */
+  readonly space?: import("@t3tools/contracts/orchestrationV2").OrchestrationV2ThreadSpace;
   readonly pinOrderKey: string | null;
   readonly activeOrderKey: string | null;
   readonly activeOrderAt?: string | null;
@@ -451,6 +453,7 @@ export function presentThreadShell(
     limitRecovery: thread.limitRecovery ?? null,
     pinnedAt: nullableIso(thread.pinnedAt ?? null),
     autoSettleDisabledAt: nullableIso(thread.autoSettleDisabledAt ?? null),
+    ...(thread.space === undefined ? {} : { space: thread.space }),
     pinOrderKey: thread.pinOrderKey ?? null,
     activeOrderKey: thread.activeOrderKey ?? null,
     ...(thread.activeOrderAt === undefined

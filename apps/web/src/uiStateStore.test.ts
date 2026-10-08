@@ -18,6 +18,7 @@ function makeUiState(overrides: Partial<UiState> = {}): UiState {
     projectOrder: [],
     sidebarProjectScopeKeys: [],
     sidebarExcludedEnvironmentIds: [],
+    sidebarSpace: "development",
     threadLastVisitedAtById: {},
     defaultAdvertisedEndpointKey: null,
     pullRequestMergeMethod: "merge",
@@ -92,6 +93,7 @@ describe("parsePersistedState", () => {
       defaultAdvertisedEndpointKey: "desktop-core:lan:http",
       sidebarProjectScopeKeys: [],
       sidebarExcludedEnvironmentIds: ["studio", "offline-host"],
+      sidebarSpace: "development",
       pullRequestMergeMethod: "merge",
     });
   });
@@ -218,6 +220,7 @@ describe("uiStateStore persistence", () => {
       sidebarProjectScopeKeys: [],
       sidebarProjectScopeKey: null,
       sidebarExcludedEnvironmentIds: ["studio"],
+      sidebarSpace: "development",
       pullRequestMergeMethod: "merge",
     });
     expect(parsePersistedState(persisted)).toEqual({
