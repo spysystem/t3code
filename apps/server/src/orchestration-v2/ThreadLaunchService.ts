@@ -17,6 +17,7 @@ import {
   type OrchestrationV2LinkOrigin,
   type OrchestrationV2LinkedSender,
   type OrchestrationV2ProviderThreadNativeMetadata,
+  type OrchestrationV2ThreadSpace,
   type OrchestrationV2ThreadProjection,
   type OrchestrationV2ThreadLaunchInput,
   type ProviderDriverKind,
@@ -115,6 +116,7 @@ export interface ThreadLaunchInput {
   readonly reuseExistingThread?: boolean;
   readonly projectCheckStartedAt?: string;
   readonly projectId: ProjectId;
+  readonly space?: OrchestrationV2ThreadSpace;
   readonly title: string;
   readonly reviewPullRequest?: ResolvedTarget;
   readonly generateTitle?: boolean;
@@ -1682,6 +1684,7 @@ const make = Effect.gen(function* () {
               commandId: input.commandId,
               threadId: candidateThreadId,
               projectId: input.projectId,
+              ...(input.space === undefined ? {} : { space: input.space }),
               title: input.title,
               ...(input.titleRenamed === true ? { titleRenamed: true } : {}),
               modelSelection: input.modelSelection,
