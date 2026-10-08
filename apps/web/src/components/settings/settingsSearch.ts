@@ -858,6 +858,12 @@ const SETTINGS_SEARCH_ITEMS = [
     nonMacOnly: true,
   },
   {
+    id: "sidebar-usage-summary",
+    title: msg("Usage in sidebar"),
+    to: "/settings/general",
+    searchTerms: [msg("limits quota rate subscription remaining percent box")],
+  },
+  {
     id: "auto-settle-inactive-threads",
     title: msg("Auto-settle inactive threads"),
     to: "/settings/threads",
