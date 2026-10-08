@@ -64,6 +64,7 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
+  ArrowRightLeftIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
@@ -298,6 +299,8 @@ import {
   pickableProjectGroups,
 } from "@t3tools/client-runtime/state/project-grouping";
 import { buildSidebarProjectPickerEntries } from "../sidebarProjectGrouping";
+import { useUiStateStore } from "../uiStateStore";
+import { otherThreadSpace, threadSpaceLabel } from "../threadSpace";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { readPullRequestListPreferences } from "~/components/pullRequest/pullRequestListPreferences";
 import { readIssueListPreferences } from "~/components/issue/issueListPreferences";
@@ -563,7 +566,8 @@ function OpenCommandPaletteDialog(props: {
         : null;
   const openPanelPullRequestUrl = useOpenPanelPullRequestUrl(referenceThreadRef);
   const workflowsReachable = useWorkflowEnvironmentIds().length > 0;
-  const activeThreadServerConfig = useServerConfigs().get(
+  const serverConfigs = useServerConfigs();
+  const activeThreadServerConfig = serverConfigs.get(
     activeThread?.environmentId ?? ("" as EnvironmentId),
   );
   const canShareActiveThreadWithGuest = useAtomValue(
@@ -588,6 +592,8 @@ function OpenCommandPaletteDialog(props: {
     if (activeThreadReferenceCopyTarget === null) return;
     await copyThreadReference(activeThreadReferenceCopyTarget);
   };
+  const sidebarSpace = useUiStateStore((store) => store.sidebarSpace);
+  const setSidebarSpace = useUiStateStore((store) => store.setSidebarSpace);
   // Exclude subagents, delegated tasks, side chats, workflow steps, and departed copies so opening a project lands on a top-level thread.
   const threads = filterSearchableThreads(useVisibleThreadShells());
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
@@ -1770,6 +1776,23 @@ function OpenCommandPaletteDialog(props: {
       openChildSearch("files", { query, linkedThreadSearch });
     },
   });
+
+  // Offered where the sidebar shows its switch, and always from Dev support so it cannot strand you.
+  if (
+    sidebarSpace === "support" ||
+    [...serverConfigs.values()].some((config) => config.environment.capabilities.threadSpaces)
+  ) {
+    actionItems.push({
+      kind: "action",
+      value: "action:switch-thread-space",
+      searchTerms: ["dev support", "support", "development", "space", "switch", "tickets"],
+      title: gt`Switch to ${{ space: threadSpaceLabel(otherThreadSpace(sidebarSpace), messages) }}`,
+      icon: <ArrowRightLeftIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        setSidebarSpace(otherThreadSpace(sidebarSpace));
+      },
+    });
+  }
 
   actionItems.push({
     kind: "action",
