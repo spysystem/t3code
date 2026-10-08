@@ -23277,5 +23277,9 @@
   "fa54d1ab1188a086": "Accounts with known windows:",
   "8c42fc4f27628319": "Clear environment filter",
   "c4664e872a13bbbb": "Filter threads by environment",
-  "cc5d2f5ce8ee576e": "Environment"
+  "cc5d2f5ce8ee576e": "Environment",
+  "8ee3d0e5164c3cce": "Show remaining subscription limits in a small box under Search in the sidebar.",
+  "363a838944eaeeb4": "Reset usage in sidebar to default",
+  "48cbd753c13fb068": "Usage in sidebar",
+  "4bc5561a82c4acbe": "limits quota rate subscription remaining percent box"
 }
