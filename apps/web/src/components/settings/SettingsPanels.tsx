@@ -576,6 +576,9 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.boringSidebarMultilineRows !== DEFAULT_UNIFIED_SETTINGS.boringSidebarMultilineRows
       ? [gt`Two-line folder rows`]
       : []),
+    ...(settings.sidebarUsageSummaryEnabled !== DEFAULT_UNIFIED_SETTINGS.sidebarUsageSummaryEnabled
+      ? [gt`Usage in sidebar`]
+      : []),
     ...(settings.sidebarAutoSettleAfterDays !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays
       ? [gt`Auto-settle inactive threads`]
       : []),
@@ -794,6 +797,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       sidebarWorkingShelfEnabled: DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled,
       boringSidebarEnabled: DEFAULT_UNIFIED_SETTINGS.boringSidebarEnabled,
       boringSidebarMultilineRows: DEFAULT_UNIFIED_SETTINGS.boringSidebarMultilineRows,
+      sidebarUsageSummaryEnabled: DEFAULT_UNIFIED_SETTINGS.sidebarUsageSummaryEnabled,
       sidebarAutoSettleAfterDays: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays,
       sidebarAutoSettleKeepPullRequests: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleKeepPullRequests,
       sidebarAutoSettleOnMerge: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge,
@@ -1092,6 +1096,33 @@ export function GeneralSettingsPanel() {
           }
         />
         <BoringSidebarRow />
+        <SettingsRow
+          {...setting("sidebar-usage-summary")}
+          devicePreference
+          description={gt`Show remaining subscription limits in a small box under Search in the sidebar.`}
+          resetAction={
+            settings.sidebarUsageSummaryEnabled !==
+            DEFAULT_UNIFIED_SETTINGS.sidebarUsageSummaryEnabled ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset usage in sidebar to default`}
+                onClick={() =>
+                  updateSettings({
+                    sidebarUsageSummaryEnabled: DEFAULT_UNIFIED_SETTINGS.sidebarUsageSummaryEnabled,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Switch
+              checked={settings.sidebarUsageSummaryEnabled}
+              onCheckedChange={(checked) =>
+                updateSettings({ sidebarUsageSummaryEnabled: Boolean(checked) })
+              }
+              aria-label={gt`Usage in sidebar`}
+            />
+          }
+        />
       </SettingsSection>
 
       <SettingsSection {...subsection("confirmations")}>
