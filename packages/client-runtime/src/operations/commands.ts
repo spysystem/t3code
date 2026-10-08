@@ -25,6 +25,7 @@ import {
   type OrchestrationV2CreationSource,
   type OrchestrationV2GetThreadProjectionInput,
   type ThreadGroup,
+  type OrchestrationV2ThreadSpace,
 } from "@t3tools/contracts/orchestrationV2";
 import type {
   ProjectIconOverride,
@@ -185,6 +186,7 @@ export interface SetThreadGroupInput extends ThreadCommandInput {
 interface StartThreadBootstrap {
   readonly createThread?: {
     readonly projectId: ProjectId;
+    readonly space?: OrchestrationV2ThreadSpace;
     readonly title: string;
     readonly modelSelection: ModelSelection;
     readonly runtimeMode: RuntimeMode;
@@ -700,6 +702,20 @@ export const pinThread = Effect.fn("EnvironmentCommands.pinThread")(function* (
   });
 });
 
+export interface SetThreadSpaceInput extends ThreadCommandInput {
+  readonly space: OrchestrationV2ThreadSpace;
+}
+export const setThreadSpace = Effect.fn("EnvironmentCommands.setThreadSpace")(function* (
+  input: SetThreadSpaceInput,
+) {
+  return yield* dispatch({
+    type: "thread.metadata.update",
+    commandId: yield* allocateCommandId(input),
+    threadId: input.threadId,
+    space: input.space,
+  });
+});
+
 export interface SetThreadAutoSettleInput extends ThreadCommandInput {
   readonly enabled: boolean;
 }
@@ -953,6 +969,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       threadId: input.threadId,
       ...(bootstrap === undefined ? { reuseExistingThread: true } : {}),
       projectId: thread.projectId,
+      ...(bootstrap?.space === undefined ? {} : { space: bootstrap.space }),
       title: input.titleSeed ?? thread.title,
       generateTitle: input.titleSeed !== undefined,
       modelSelection: input.modelSelection ?? thread.modelSelection,

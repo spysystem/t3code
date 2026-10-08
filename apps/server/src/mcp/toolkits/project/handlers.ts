@@ -673,11 +673,13 @@ const launchesThread = McpToolAccess.startsThreads(
         });
       }
       const launchedFrom = McpInvocationContext.callerThread(scope);
+      const space = input.space ?? caller?.space;
       const result = yield* ThreadMessageIntake.launchThread({
         commandId,
         threadId,
         projectId,
         ...(reviewPullRequest === undefined ? {} : { reviewPullRequest }),
+        ...(space === undefined ? {} : { space }),
         title: firstLineTitle(input.title) ?? input.title,
         ...(input.generateTitle === undefined ? {} : { generateTitle: input.generateTitle }),
         ...(input.generateTitle === true ? {} : { titleRenamed: true }),

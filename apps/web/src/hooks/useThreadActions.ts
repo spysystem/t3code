@@ -21,6 +21,7 @@ import {
 } from "@t3tools/contracts/auth";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
+import type { OrchestrationV2ThreadSpace } from "@t3tools/contracts/orchestrationV2";
 import { resolveWorktreeCleanup } from "@t3tools/shared/projectSettings";
 import * as Cause from "effect/Cause";
 import * as Schema from "effect/Schema";
@@ -66,6 +67,7 @@ import { useDiffPanelStore } from "../diffPanelStore";
 import { usePreviewMiniPlayerStore } from "../previewMiniPlayerStore";
 import { clearThreadPreviewState } from "../previewStateStore";
 import { useRightPanelStore } from "../rightPanelStore";
+import { threadSpaceLabel } from "../threadSpace";
 import { useTerminalUiStateStore } from "../terminalUiStateStore";
 import { removeThreadDetailsExpanded } from "../threadDetailsExpandedStore";
 import { buildThreadRouteParams, resolveThreadRouteRef } from "../threadRoutes";
@@ -392,6 +394,9 @@ export function useThreadActions() {
   const setThreadAutoSettleMutation = useOrchestrationCommand(threadEnvironment.setAutoSettle, {
     reportFailure: false,
   });
+  const setThreadSpaceMutation = useOrchestrationCommand(threadEnvironment.setSpace, {
+    reportFailure: false,
+  });
   const reorderPinnedThreadMutation = useOrchestrationCommand(threadEnvironment.reorderPin, {
     reportFailure: false,
   });
@@ -462,6 +467,26 @@ export function useThreadActions() {
   const getCurrentRouteThreadRef = () => {
     const currentRouteParams = router.state.matches[router.state.matches.length - 1]?.params ?? {};
     return resolveThreadRouteRef(currentRouteParams);
+  };
+
+  /** Moves a thread between the Development and Dev support spaces. */
+  const setThreadSpace = async (target: ScopedThreadRef, space: OrchestrationV2ThreadSpace) => {
+    const result = await setThreadSpaceMutation({
+      environmentId: target.environmentId,
+      input: { threadId: target.threadId, space },
+    });
+    if (result._tag !== "Success") return result;
+    // The open thread takes the sidebar with it; otherwise the thread on
+    // screen would vanish from the list the user is looking at.
+    const routeThreadRef = getCurrentRouteThreadRef();
+    if (routeThreadRef && scopedThreadKey(routeThreadRef) === scopedThreadKey(target)) {
+      useUiStateStore.getState().setSidebarSpace(space);
+    }
+    toastManager.add({
+      type: "success",
+      title: m(msg`Moved to ${{ space: threadSpaceLabel(space, m) }}`),
+    });
+    return result;
   };
 
   const unarchiveThread = async (target: ScopedThreadRef, opts: { navigate?: boolean } = {}) => {
@@ -1315,5 +1340,6 @@ export function useThreadActions() {
         environmentId: target.environmentId,
         input: { threadId: target.threadId },
       }),
+    setThreadSpace,
   };
 }
