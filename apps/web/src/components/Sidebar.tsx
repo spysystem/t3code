@@ -134,6 +134,7 @@ import {
   resolveSidebarProjectScopeKeys,
   getSidebarProjectSettingsKey,
   type SidebarProjectSnapshot,
+  threadProjectLabel,
 } from "../sidebarProjectGrouping";
 import { resolveProjectExpanded, useUiStateStore } from "../uiStateStore";
 import {
@@ -836,9 +837,15 @@ function useSidebarLookups() {
   );
   const projectDisplayNameByKey = new Map(
     projectGroups.flatMap((group) =>
-      group.memberProjectRefs.map(
-        (project) => [`${project.environmentId}:${project.projectId}`, group.displayName] as const,
-      ),
+      group.memberProjectRefs.map((ref) => {
+        const member = group.memberProjects.find(
+          (project) => project.environmentId === ref.environmentId && project.id === ref.projectId,
+        );
+        return [
+          `${ref.environmentId}:${ref.projectId}`,
+          member ? threadProjectLabel(group, member) : group.displayName,
+        ] as const;
+      }),
     ),
   );
   const projectGroupByScopeKey = new Map(
