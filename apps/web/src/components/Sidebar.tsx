@@ -280,6 +280,7 @@ import {
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
+import { SidebarUsageSummary } from "./sidebar/SidebarUsageSummary";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import { resolveSidebarScope } from "./Sidebar.scope";
@@ -3575,6 +3576,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                 </Button>
               </div>
             ) : null}
+            <SidebarUsageSummary />
           </SidebarGroup>
         }
       >
