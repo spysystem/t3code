@@ -1,6 +1,6 @@
 import type { ContextMenuItem } from "@t3tools/contracts/ipc";
 import type { KeybindingCommand } from "@t3tools/contracts/keybindings";
-import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import type { ThreadGroup, OrchestrationV2ThreadSpace } from "@t3tools/contracts/orchestrationV2";
 import type { SnoozePreset } from "@t3tools/client-runtime/state/thread-settled";
 import { mSource, msg } from "gt-react";
 
@@ -31,6 +31,7 @@ export type ThreadActionMenuId =
   | "share-guest"
   | "move-workspace"
   | "continue-elsewhere"
+  | "move-space"
   | "copy"
   | "copy-path"
   | "copy-branch"
@@ -128,6 +129,7 @@ export interface ThreadActionMenuState {
   readonly isRunning: boolean;
   /** The server marks unread against the latest run's completion, so in-flight runs cannot be. */
   readonly hasCompletedRun: boolean;
+  readonly space: OrchestrationV2ThreadSpace;
   readonly supports: {
     readonly settlement: boolean;
     readonly autoSettleOptOut: boolean;
@@ -135,6 +137,8 @@ export interface ThreadActionMenuState {
     readonly pinning: boolean;
     readonly titleRegeneration: boolean;
     readonly nativeThreadId?: boolean;
+    /** Server stores thread spaces. */
+    readonly spaces: boolean;
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   /** Guest links need their own grant, so the caller checks it instead of `canOperate`. */
@@ -451,6 +455,17 @@ export function buildSidebarThreadMenuItems(
           },
         ]
       : []),
+    ...(state.supports.spaces
+      ? [
+          {
+            id: "move-space" as const,
+            label:
+              state.space === "support"
+                ? resolve(msg("Move to Development"))
+                : resolve(msg("Move to Dev support")),
+          },
+        ]
+      : []),
     ...(state.canTurnIntoProject
       ? [
           {
@@ -662,6 +677,18 @@ export function buildThreadActionMenuItems(
             icon: "monitor-up",
             // A move waits for nothing: the server refuses one while a turn runs.
             disabled: state.isRunning,
+          },
+        ]
+      : []),
+    ...(state.supports.spaces
+      ? [
+          {
+            id: "move-space" as const,
+            label:
+              state.space === "support"
+                ? resolve(msg("Move to Development"))
+                : resolve(msg("Move to Dev support")),
+            icon: "arrow-right-left",
           },
         ]
       : []),

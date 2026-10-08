@@ -62,6 +62,7 @@ import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   AppWindowIcon,
   ArrowLeftIcon,
+  ArrowRightLeftIcon,
   BotIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
@@ -301,6 +302,8 @@ import { useComposerHandleContext } from "../composerHandleContext";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
 import { projectHasReadyProvider } from "@t3tools/client-runtime/state/new-thread-project";
 import { buildSidebarProjectPickerEntries } from "../sidebarProjectGrouping";
+import { useUiStateStore } from "../uiStateStore";
+import { otherThreadSpace, threadSpaceLabel } from "../threadSpace";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { readPullRequestListPreferences } from "~/components/pullRequest/pullRequestListPreferences";
 import { readIssueListPreferences } from "~/components/issue/issueListPreferences";
@@ -595,6 +598,8 @@ function OpenCommandPaletteDialog(props: {
         messages,
       )
     : null;
+  const sidebarSpace = useUiStateStore((store) => store.sidebarSpace);
+  const setSidebarSpace = useUiStateStore((store) => store.setSidebarSpace);
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const activeThreadHasSubagents = useThreadHasSubagents(
     activeThread ? scopeThreadRef(activeThread.environmentId, activeThread.id) : null,
@@ -1865,6 +1870,23 @@ function OpenCommandPaletteDialog(props: {
       openChildSearch("files", { query, linkedThreadSearch });
     },
   });
+
+  // Offered where the sidebar shows its switch, and always from Dev support so it cannot strand you.
+  if (
+    sidebarSpace === "support" ||
+    [...serverConfigs.values()].some((config) => config.environment.capabilities.threadSpaces)
+  ) {
+    actionItems.push({
+      kind: "action",
+      value: "action:switch-thread-space",
+      searchTerms: ["dev support", "support", "development", "space", "switch", "tickets"],
+      title: gt`Switch to ${{ space: threadSpaceLabel(otherThreadSpace(sidebarSpace), messages) }}`,
+      icon: <ArrowRightLeftIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        setSidebarSpace(otherThreadSpace(sidebarSpace));
+      },
+    });
+  }
 
   actionItems.push({
     kind: "action",

@@ -13,6 +13,7 @@ import {
   OrchestrationV2DelegatedFrom,
   OrchestrationV2WorkflowOrigin,
   OrchestrationV2RunStatus,
+  OrchestrationV2ThreadSpace,
 } from "@t3tools/contracts/orchestrationV2";
 import {
   clampedPositiveInt,
@@ -213,6 +214,12 @@ const ThreadLaunchTool = Tool.make("t3_thread_launch", {
     ),
     title: TrimmedNonEmptyString,
     generateTitle: Schema.optional(Schema.Boolean),
+    space: Schema.optional(
+      OrchestrationV2ThreadSpace.annotate({
+        description:
+          'Space for the new thread: "development" or "support" (Dev support). Omit to use the calling thread\'s space.',
+      }),
+    ),
     modelSelection: Schema.optional(OrchestratorMcpModelSelection),
     runtimeMode: Schema.optional(RuntimeMode),
     interactionMode: Schema.optional(ProviderInteractionMode),

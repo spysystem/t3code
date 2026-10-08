@@ -27,6 +27,7 @@ import type {
   OrchestrationV2ThreadProjection,
   OrchestrationV2ThreadLaunchInput,
   ThreadGroup,
+  OrchestrationV2ThreadSpace,
 } from "@t3tools/contracts/orchestrationV2";
 import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import type { ProviderInteractionMode, RuntimeMode } from "@t3tools/contracts/providerPolicy";
@@ -123,6 +124,7 @@ export interface ThreadLaunchInput {
   readonly reuseExistingThread?: boolean;
   readonly projectCheckStartedAt?: string;
   readonly projectId: ProjectId;
+  readonly space?: OrchestrationV2ThreadSpace;
   readonly title: string;
   readonly reviewPullRequest?: ResolvedTarget;
   readonly generateTitle?: boolean;
@@ -1740,6 +1742,7 @@ const make = Effect.gen(function* () {
               commandId: input.commandId,
               threadId: candidateThreadId,
               projectId: input.projectId,
+              ...(input.space === undefined ? {} : { space: input.space }),
               title: input.title,
               ...(input.titleRenamed === true ? { titleRenamed: true } : {}),
               modelSelection: input.modelSelection,
