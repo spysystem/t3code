@@ -25592,5 +25592,9 @@
   "9b00d6e31031e409": "Native thread ID unavailable",
   "259b58c91eae5dc0": "This thread does not have a saved native provider ID.",
   "e6b2b87188f16d93": "Native thread ID copied",
-  "7acaadb2293df2e1": "Failed to copy native thread ID"
+  "7acaadb2293df2e1": "Failed to copy native thread ID",
+  "8ee3d0e5164c3cce": "Show remaining subscription limits in a small box under Search in the sidebar.",
+  "363a838944eaeeb4": "Reset usage in sidebar to default",
+  "48cbd753c13fb068": "Usage in sidebar",
+  "4bc5561a82c4acbe": "limits quota rate subscription remaining percent box"
 }
