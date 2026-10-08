@@ -25087,5 +25087,18 @@
   "2ff6c78d87870e33": "Move to Dev support",
   "d01d20a4832244af": ["Moved to ", ["space"]],
   "b97a27c096962516": "Thread space",
-  "c510f6314a1f9d23": [["count"], " waiting in ", ["space"]]
+  "c510f6314a1f9d23": [["count"], " waiting in ", ["space"]],
+  "ec1e36fd0b4bce9b": "Start from ticket…",
+  "271974ac357708e3": ["Enter a task number, for example ", ["example"], "."],
+  "9f9a4c69a205abb9": ["Opened the existing thread for #", ["taskId"]],
+  "b55dd68cb27cf9eb": "Choose a project.",
+  "1d7a70909a87f38c": "No model is available in that project's environment.",
+  "aa0ed484f5d104c4": "Could not start the thread.",
+  "77c463536474a1e2": ["Started #", ["taskId"]],
+  "857c832d56b70e6a": "It will appear under Dev support in a moment.",
+  "9271f6464e102e5a": "Start thread",
+  "14cca3435ebed117": "Start from ticket",
+  "42784fc645b82bd6": "Opens the ticket's Dev support thread, or starts one that runs the ticket investigation skill.",
+  "8d15bd7c3dcfe3ab": "Task number",
+  "a07912e855a4299d": "Start from ticket"
 }
