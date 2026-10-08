@@ -821,3 +821,40 @@ it.live("leaves delegated tasks out of the top-level project list", () =>
     }).pipe(Effect.provide(fixture.layer));
   }),
 );
+
+it.live("puts a thread whose first message runs the ticket skill in Dev support", () =>
+  withGitRepo("launch-ticket-space-", ({ repo }) => {
+    const harness = makeLaunchFixture({ workspaceRoot: repo });
+    return Effect.gen(function* () {
+      const launches = yield* ThreadLaunch.ThreadLaunchService;
+      const ticket = yield* launches.launch({
+        ...launchInput({
+          command: "command:launch:ticket",
+          thread: "thread:launch:ticket",
+          message: "$spy-investigate-ticket 12345",
+        }),
+        space: "development",
+      });
+      assert.equal(ticket.projection.thread.space, "support");
+
+      const chosen = yield* launches.launch({
+        ...launchInput({
+          command: "command:launch:chosen-space",
+          thread: "thread:launch:chosen-space",
+          message: "Fix the build",
+        }),
+        space: "support",
+      });
+      assert.equal(chosen.projection.thread.space, "support");
+
+      const plain = yield* launches.launch(
+        launchInput({
+          command: "command:launch:no-space",
+          thread: "thread:launch:no-space",
+          message: "Fix the build",
+        }),
+      );
+      assert.isUndefined(plain.projection.thread.space);
+    }).pipe(Effect.provide(harness.layer));
+  }),
+);
