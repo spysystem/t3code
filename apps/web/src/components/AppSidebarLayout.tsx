@@ -41,6 +41,7 @@ import {
 } from "../panelAnimations";
 import { BackgroundThreadAnnouncer } from "./BackgroundThreadAnnouncer";
 import { HistorySwipeNavigation } from "./HistorySwipeNavigation";
+import { useFollowRouteThreadSpace } from "./sidebar/useFollowRouteThreadSpace";
 import ThreadSidebar from "./Sidebar";
 import { SidebarBrandWidthProbe } from "./sidebar/SidebarChrome";
 import { isAppModalPage } from "./sidebar/mainAppLocation";
@@ -432,6 +433,7 @@ export function AppSidebarLayout({
     observedKey: null,
     pendingKey: null,
   }));
+  useFollowRouteThreadSpace();
   const { active: panelAnimationsActive, durationMs: panelAnimationDurationMs } =
     usePanelAnimationSettings();
   // The rendered route, not the location: a navigation moves the location one commit before
