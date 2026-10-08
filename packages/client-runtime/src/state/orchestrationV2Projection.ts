@@ -9,6 +9,7 @@ import type {
   OrchestrationV2ThreadProjection,
   OrchestrationV2TurnItem,
 } from "@t3tools/contracts";
+import { isOrchestrationV2ThreadSpaceMove } from "@t3tools/contracts";
 import {
   restoreSubagentBodies,
   restoreTurnItemBodies,
@@ -329,7 +330,6 @@ export function applyOrchestrationV2ProjectionEvent(
     case "thread.pinned":
     case "thread.unpinned":
     case "thread.pin-reordered":
-    case "thread.metadata-updated":
     case "thread.runtime-mode-updated":
     case "thread.interaction-mode-updated":
     case "thread.model-selection-updated":
@@ -341,6 +341,12 @@ export function applyOrchestrationV2ProjectionEvent(
     case "thread.pull-request-synced":
     case "thread.issue-synced":
       return { ...base, thread: event.payload, updatedAt: event.payload.updatedAt };
+    // A move between spaces keeps the thread's place, like a visit.
+    case "thread.metadata-updated":
+      return {
+        ...(isOrchestrationV2ThreadSpaceMove(projection.thread, event.payload) ? projection : base),
+        thread: event.payload,
+      };
     // Visited tracking, tags and tool overrides are not activity: skip the updatedAt bump.
     case "thread.visited":
     case "thread.tags-updated":
