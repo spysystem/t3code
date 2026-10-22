@@ -170,6 +170,12 @@ export const withRuntimeModeCeiling = (
   };
 };
 
+/** The `assertFullAccess` rule for environment-changing tools: full-access and default mode. */
+export const isFullAccess = (limits: {
+  readonly runtimeMode: RuntimeMode;
+  readonly interactionMode: ProviderInteractionMode;
+}) => limits.runtimeMode === "full-access" && limits.interactionMode === "default";
+
 /** Thread callers default to their own thread; client callers need thread for tools that act as the caller. */
 export interface McpInvocationScope {
   /** HTTP requests can defer work until the server finishes writing the reply. */
