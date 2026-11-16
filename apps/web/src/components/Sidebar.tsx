@@ -189,7 +189,7 @@ import {
   useServerConfigEnvironmentIds,
   useQuietThreadShells,
   readEnvironmentCaptainsEnabled,
-  readEnvironmentSupportsSpaces,
+  readEnvironmentThreadSpaces,
   readEnvironmentThreadGroupsEnabled,
 } from "../state/entities";
 import { usePagePanelRef } from "../state/pagePanel";
@@ -228,6 +228,7 @@ import {
   canMarkLatestRunUnread,
   joinMenuGroups,
   isThreadTriageAction,
+  threadActionMoveTarget,
   threadActionRequiresOperate,
 } from "./threadActionMenu.logic";
 import { closeThreadPopout, isThreadPoppedOut, threadPopoutsSupported } from "../threadPopoutStore";
@@ -305,7 +306,7 @@ import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
 import { SidebarUsageSummary } from "./sidebar/SidebarUsageSummary";
 import { SidebarSpaceSwitch } from "./sidebar/SidebarSpaceSwitch";
-import { otherThreadSpace, threadSpaceOf, useSidebarSpace } from "../threadSpace";
+import { threadSpaceOf, useSidebarSpace } from "../threadSpace";
 import { SidebarThreadHeader } from "./sidebar/SidebarThreadHeader";
 import { SidebarProjectScopeMenu } from "./sidebar/SidebarProjectScopeMenu";
 import {
@@ -3699,7 +3700,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   snooze: configLoaded,
                   pinning: configLoaded,
                   titleRegeneration: configLoaded,
-                  spaces: readEnvironmentSupportsSpaces(thread.environmentId),
+                  spaces: readEnvironmentThreadSpaces(thread.environmentId),
                 },
                 snoozePresets,
                 confirmsDelete: confirmThreadDelete,
@@ -3734,6 +3735,22 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         const captain = captainOfMenu(clicked.value, readCaptainsFor([thread]));
         if (captain) {
           void moveToCaptain([threadRef], { to: captainRefOf(captain) });
+          return;
+        }
+        const moveTo = threadActionMoveTarget(clicked.value);
+        if (moveTo !== null) {
+          if (moveTo === threadSpaceOf(thread)) return;
+          const result = await setThreadSpace(threadRef, moveTo);
+          if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
+            const error = squashAtomCommandFailure(result);
+            toastManager.add(
+              stackedThreadToast({
+                type: "error",
+                title: gt`Failed to move thread`,
+                description: error instanceof Error ? error.message : gt`An error occurred.`,
+              }),
+            );
+          }
           return;
         }
         switch (clicked.value) {
@@ -3823,20 +3840,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           case "mark-unread":
             markThreadUnread(threadRef);
             return;
-          case "move-space": {
-            const result = await setThreadSpace(threadRef, otherThreadSpace(threadSpaceOf(thread)));
-            if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
-              const error = squashAtomCommandFailure(result);
-              toastManager.add(
-                stackedThreadToast({
-                  type: "error",
-                  title: gt`Failed to move thread`,
-                  description: error instanceof Error ? error.message : gt`An error occurred.`,
-                }),
-              );
-            }
-            return;
-          }
           case "copy-path":
             if (!threadWorkspacePath) {
               toastManager.add(

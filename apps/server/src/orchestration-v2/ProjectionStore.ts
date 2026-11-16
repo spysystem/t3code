@@ -919,6 +919,7 @@ export type ActiveThreadListEntry = Pick<
   | "settledAt"
   | "snoozedUntil"
   | "space"
+  | "addedSpace"
   | "updatedAt"
 > & {
   /** The shell's status when no live work can change it. Absent when only the shell can tell. */
@@ -2916,6 +2917,9 @@ export function threadShellFromProjection(
 
     autoSettleDisabledAt: projection.thread.autoSettleDisabledAt ?? null,
     ...(projection.thread.space === undefined ? {} : { space: projection.thread.space }),
+    ...(projection.thread.addedSpace === undefined
+      ? {}
+      : { addedSpace: projection.thread.addedSpace }),
     pinOrderKey: projection.thread.pinOrderKey ?? null,
     ...(projection.thread.group ? { group: projection.thread.group } : {}),
     ...(projection.thread.captain ? { captain: projection.thread.captain } : {}),
@@ -3209,6 +3213,9 @@ function shellFromState(input: {
 
     autoSettleDisabledAt: input.state.thread.autoSettleDisabledAt ?? null,
     ...(input.state.thread.space === undefined ? {} : { space: input.state.thread.space }),
+    ...(input.state.thread.addedSpace === undefined
+      ? {}
+      : { addedSpace: input.state.thread.addedSpace }),
     pinOrderKey: input.state.thread.pinOrderKey ?? null,
     ...(input.state.thread.group ? { group: input.state.thread.group } : {}),
     ...(input.state.thread.captain ? { captain: input.state.thread.captain } : {}),
@@ -16143,6 +16150,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         readonly settled_at: string | null;
         readonly snoozed_until: string | null;
         readonly space: string | null;
+        readonly added_space: string | null;
         readonly may_be_live?: number;
         readonly presented_status?: string | null;
         readonly last_executed_status?: string | null;
@@ -16163,7 +16171,8 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
           ${indexedField("$.settledOverride")} AS settled_override,
           ${indexedField("$.settledAt")} AS settled_at,
           ${indexedField("$.snoozedUntil")} AS snoozed_until,
-          ${indexedField("$.space")} AS space
+          ${indexedField("$.space")} AS space,
+          ${indexedField("$.addedSpace")} AS added_space
           ${statuses === undefined ? sql`` : knownStatusColumns(archived === true)}
         FROM orchestration_v2_projection_threads t ${index}
         WHERE t.deleted_at IS NULL
@@ -16202,6 +16211,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
         settledAt: row.settled_at === null ? null : DateTime.makeUnsafe(row.settled_at),
         snoozedUntil: row.snoozed_until === null ? null : DateTime.makeUnsafe(row.snoozed_until),
         ...(row.space === "support" || row.space === "development" ? { space: row.space } : {}),
+        ...(row.added_space === "automation" ? { addedSpace: row.added_space } : {}),
         updatedAt: DateTime.makeUnsafe(row.updated_at),
         // A usage-limited run can present as failed over a newer one, which only the shell decides.
         ...(row.may_be_live !== 0 ||
