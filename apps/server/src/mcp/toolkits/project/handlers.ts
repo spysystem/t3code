@@ -11,6 +11,7 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   linkOriginIsFenced,
   type OrchestrationV2ThreadLaunchWorkspaceStrategy,
+  orchestrationV2ThreadSpaceOf,
 } from "@t3tools/contracts/orchestrationV2";
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import type { Project as ProjectRecord } from "@t3tools/contracts/project";
@@ -673,7 +674,8 @@ const launchesThread = McpToolAccess.startsThreads(
         });
       }
       const launchedFrom = McpInvocationContext.callerThread(scope);
-      const space = input.space ?? caller?.space;
+      const space =
+        input.space ?? (caller === undefined ? undefined : orchestrationV2ThreadSpaceOf(caller));
       const result = yield* ThreadMessageIntake.launchThread({
         commandId,
         threadId,

@@ -1,6 +1,9 @@
 import { Debouncer } from "@tanstack/react-pacer";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import type { OrchestrationV2ThreadSpace } from "@t3tools/contracts/orchestrationV2";
+import {
+  type OrchestrationV2ThreadSpace,
+  isOrchestrationV2ThreadSpace,
+} from "@t3tools/contracts/orchestrationV2";
 import { PullRequestMergeMethod } from "@t3tools/contracts/pullRequest";
 import * as Schema from "effect/Schema";
 import { create } from "zustand";
@@ -159,7 +162,9 @@ export function parsePersistedState(parsed: PersistedUiState): UiState {
     sidebarProjectScopeKeys: sanitizeStringArray(
       parsed.sidebarProjectScopeKeys ?? [parsed.sidebarProjectScopeKey],
     ),
-    sidebarSpace: parsed.sidebarSpace === "support" ? "support" : "development",
+    sidebarSpace: isOrchestrationV2ThreadSpace(parsed.sidebarSpace)
+      ? parsed.sidebarSpace
+      : "development",
     pullRequestMergeMethod: isPullRequestMergeMethod(parsed.pullRequestMergeMethod)
       ? parsed.pullRequestMergeMethod
       : initialState.pullRequestMergeMethod,

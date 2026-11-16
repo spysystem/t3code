@@ -1,7 +1,8 @@
 import { CommandId, ThreadId } from "@t3tools/contracts/baseSchemas";
-import type {
-  OrchestrationV2AppThread,
-  OrchestrationV2Command,
+import {
+  type OrchestrationV2AppThread,
+  type OrchestrationV2Command,
+  orchestrationV2ThreadSpaceOf,
 } from "@t3tools/contracts/orchestrationV2";
 import { OrchestratorMcpFailure } from "@t3tools/contracts/orchestratorMcp";
 import type {
@@ -97,7 +98,13 @@ function resultFromThread(input: {
   readonly sequence: number;
   readonly thread: Pick<
     OrchestrationV2AppThread,
-    "id" | "title" | "titleRegeneration" | "linkedPullRequest" | "space" | "updatedAt"
+    | "id"
+    | "title"
+    | "titleRegeneration"
+    | "linkedPullRequest"
+    | "space"
+    | "addedSpace"
+    | "updatedAt"
   >;
 }): ThreadMetadataMcpUpdateResult {
   return {
@@ -114,7 +121,7 @@ function resultFromThread(input: {
             startedAt: DateTime.formatIso(input.thread.titleRegeneration.startedAt),
           },
     linkedPullRequest: input.thread.linkedPullRequest ?? null,
-    space: input.thread.space ?? "development",
+    space: orchestrationV2ThreadSpaceOf(input.thread),
     updatedAt: DateTime.formatIso(input.thread.updatedAt),
   };
 }
