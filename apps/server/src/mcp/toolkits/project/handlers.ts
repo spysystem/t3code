@@ -2,6 +2,7 @@ import {
   CommandId,
   type EnvironmentId,
   linkOriginIsFenced,
+  orchestrationV2ThreadSpaceOf,
   MessageId,
   type ModelSelection,
   ThreadId,
@@ -585,7 +586,8 @@ const launchesThread = McpToolAccess.startsThreads(
           )?.supportedRuntimeModes,
         });
       }
-      const space = input.space ?? caller?.space;
+      const space =
+        input.space ?? (caller === undefined ? undefined : orchestrationV2ThreadSpaceOf(caller));
       const result = yield* ThreadMessageIntake.launchThread({
         commandId,
         threadId,

@@ -23145,8 +23145,6 @@
   "65a1793ee3bb9ea8": "Development",
   "a8d4417564bc5167": ["Switch to ", ["space"]],
   "726c1ca1320813bf": "Failed to move thread",
-  "e3c81c1416e25b92": "Move to Development",
-  "2ff6c78d87870e33": "Move to Dev support",
   "d01d20a4832244af": ["Moved to ", ["space"]],
   "b97a27c096962516": "Thread space",
   "c510f6314a1f9d23": [["count"], " waiting in ", ["space"]],
@@ -23181,5 +23179,7 @@
       "t": "ScheduledRelativeLabel",
       "i": 1
     }
-  ]
+  ],
+  "7ab86cb55ef8074f": "Automation",
+  "b7e516bfb83821e4": "Move to"
 }
