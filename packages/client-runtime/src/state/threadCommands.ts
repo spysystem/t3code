@@ -5,7 +5,10 @@ import {
   type EnvironmentId,
 } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { OrchestrationV2ShellSnapshot } from "@t3tools/contracts/orchestrationV2";
+import {
+  type OrchestrationV2ShellSnapshot,
+  orchestrationV2ThreadSpaceFields,
+} from "@t3tools/contracts/orchestrationV2";
 import { WS_METHODS } from "@t3tools/contracts/rpc";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -494,7 +497,7 @@ export function createThreadEnvironmentAtoms<R, E>(
     setAutoSettle: optimistic.wrap(commands.setAutoSettle, ThreadShellUpdates.setAutoSettle),
     setSpace: optimistic.wrap(commands.setSpace, (input) => (thread) => ({
       ...thread,
-      space: input.space,
+      ...orchestrationV2ThreadSpaceFields(input.space),
     })),
     pin: optimistic.wrap(commands.pin, ThreadShellUpdates.pin),
     unpin: optimistic.wrap(commands.unpin, () => ThreadShellUpdates.unpin),

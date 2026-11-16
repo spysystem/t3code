@@ -24,6 +24,7 @@ import {
   type OrchestrationV2ThreadShell,
   type OrchestrationV2ThreadLaunchWorkspaceStrategy,
   type OrchestrationV2TurnItem,
+  orchestrationV2ThreadSpaceOf,
 } from "@t3tools/contracts/orchestrationV2";
 import {
   ORCHESTRATOR_MCP_RUNNING_TASK_NEXT,
@@ -1205,7 +1206,7 @@ function listItemFromShell(
     interactionMode: shell.interactionMode,
     linkedPullRequest: shell.linkedPullRequest ?? null,
     ...threadPullRequests(shell.pullRequests),
-    space: shell.space ?? "development",
+    space: orchestrationV2ThreadSpaceOf(shell),
     ...threadSettlement(shell),
     ...threadSnooze(shell, nowMs),
     pinned: shell.pinnedAt != null,
@@ -4116,7 +4117,7 @@ const make = Effect.gen(function* () {
                   commandId,
                   threadId,
                   projectId: parent.thread.projectId,
-                  ...(parent.thread.space === undefined ? {} : { space: parent.thread.space }),
+                  space: orchestrationV2ThreadSpaceOf(parent.thread),
                   title,
                   ...(request.title?.trim() ? { titleRenamed: true } : {}),
                   modelSelection: target.modelSelection,
@@ -4350,7 +4351,7 @@ const make = Effect.gen(function* () {
           )
           .filter(
             (thread) =>
-              input.space === undefined || (thread.space ?? "development") === input.space,
+              input.space === undefined || orchestrationV2ThreadSpaceOf(thread) === input.space,
           )
           .filter(
             (thread) =>
