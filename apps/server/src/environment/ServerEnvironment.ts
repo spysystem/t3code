@@ -4,6 +4,7 @@ import {
   ORCHESTRATION_PROTOCOL_VERSION,
   type ExecutionEnvironmentDescriptor,
 } from "@t3tools/contracts/environment";
+import { OrchestrationV2ThreadSpace } from "@t3tools/contracts/orchestrationV2";
 import { findVoiceDecoder } from "@t3tools/shared/m4a";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { MAX_SOCKET_ACK_WINDOW } from "@t3tools/shared/socketFrameParts";
@@ -283,6 +284,7 @@ export const make = Effect.gen(function* () {
       threadAutoSettleOptOut: true,
       threadProjectFromScratch: true,
       threadSpaces: true,
+      threadSpaceIds: OrchestrationV2ThreadSpace.literals,
       threadTitleRegeneration: true,
       commandOutputStreaming: true,
       threadVisitedTracking: true,

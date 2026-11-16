@@ -6,6 +6,8 @@ import { mSource, msg } from "gt-react";
 
 import type { MessageResolver } from "../i18n/messages";
 
+import { threadSpaceLabel, THREAD_SPACES } from "../threadSpace";
+
 export type ThreadActionMenuId =
   | "find"
   | "popout"
@@ -32,6 +34,7 @@ export type ThreadActionMenuId =
   | "move-workspace"
   | "continue-elsewhere"
   | "move-space"
+  | `move-space:${OrchestrationV2ThreadSpace}`
   | "copy"
   | "copy-path"
   | "copy-branch"
@@ -137,8 +140,8 @@ export interface ThreadActionMenuState {
     readonly pinning: boolean;
     readonly titleRegeneration: boolean;
     readonly nativeThreadId?: boolean;
-    /** Server stores thread spaces. */
-    readonly spaces: boolean;
+    /** Spaces the thread's server stores; a move needs at least two. */
+    readonly spaces: ReadonlyArray<OrchestrationV2ThreadSpace>;
   };
   readonly snoozePresets: ReadonlyArray<SnoozePreset>;
   /** Guest links need their own grant, so the caller checks it instead of `canOperate`. */
@@ -164,6 +167,14 @@ export type SidebarThreadMenuState = Omit<
   /** Delete asks first only while the confirm setting is on, so only then does it read Delete…. */
   readonly confirmsDelete: boolean;
 };
+
+/** The space a "Move to" choice targets, or null for any other action. */
+export function threadActionMoveTarget(
+  action: ThreadActionMenuId,
+): OrchestrationV2ThreadSpace | null {
+  const space = action.startsWith("move-space:") ? action.slice("move-space:".length) : null;
+  return THREAD_SPACES.find((candidate) => candidate === space) ?? null;
+}
 
 /**
  * Local navigation, read markers, and copying remain available to read-only clients. Organize and
@@ -455,14 +466,16 @@ export function buildSidebarThreadMenuItems(
           },
         ]
       : []),
-    ...(state.supports.spaces
+    ...(state.supports.spaces.length > 1
       ? [
           {
             id: "move-space" as const,
-            label:
-              state.space === "support"
-                ? resolve(msg("Move to Development"))
-                : resolve(msg("Move to Dev support")),
+            label: resolve(msg("Move to")),
+            children: state.supports.spaces.map((space) => ({
+              id: `move-space:${space}` as const,
+              label: threadSpaceLabel(space, resolve),
+              checked: space === state.space,
+            })),
           },
         ]
       : []),
@@ -680,15 +693,17 @@ export function buildThreadActionMenuItems(
           },
         ]
       : []),
-    ...(state.supports.spaces
+    ...(state.supports.spaces.length > 1
       ? [
           {
             id: "move-space" as const,
-            label:
-              state.space === "support"
-                ? resolve(msg("Move to Development"))
-                : resolve(msg("Move to Dev support")),
+            label: resolve(msg("Move to")),
             icon: "arrow-right-left",
+            children: state.supports.spaces.map((space) => ({
+              id: `move-space:${space}` as const,
+              label: threadSpaceLabel(space, resolve),
+              checked: space === state.space,
+            })),
           },
         ]
       : []),
