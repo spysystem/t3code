@@ -7691,14 +7691,14 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
                 : withUntil(
                     (existing.watch && { ...existing.watch, requestedAt: startedAt }) ?? {
                       startedAt,
-                      headSha: null,
+                      headSha: command.headSha ?? null,
                       failedChecks: [],
                       passed: false,
                       passedChecks: [],
                       conflicting: false,
                       // Watching again must not repeat check or conflict news the last watch told.
                       ...(existing.endedWatch && {
-                        headSha: existing.endedWatch.headSha,
+                        headSha: existing.endedWatch.headSha ?? command.headSha ?? null,
                         failedChecks: existing.endedWatch.failedChecks,
                         failedAttemptIds: existing.endedWatch.failedAttemptIds,
                         passed: existing.endedWatch.passed,
