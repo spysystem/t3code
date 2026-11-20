@@ -3960,6 +3960,8 @@ export const OrchestrationV2Command = Schema.Union([
      * looked. A stopped link whose last ended watch differs was stopped since, and stays stopped.
      */
     expectedEndedWatch: Schema.optional(Schema.NullOr(IsoDateTime)),
+    /** The head the caller already handled. A new watch starts from it, so a later push is news. */
+    headSha: Schema.optional(TrimmedNonEmptyString),
     link: Schema.optional(
       Schema.Struct({
         url: TrimmedNonEmptyString,
