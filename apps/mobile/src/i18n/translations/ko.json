@@ -13285,5 +13285,6 @@
   "b751a2090c6d9411": "예약된 각 실행 전에 실행됩니다. 종료 코드가 0일 때만 에이전트가 시작됩니다.",
   "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
   "c6605c20bec259fd": "Unable to open link",
-  "e9ab18f1136d9118": "The thread link could not be opened."
+  "e9ab18f1136d9118": "The thread link could not be opened.",
+  "d933af1f75a250fe": ["Connected as ", ["account"], " · available in every project."]
 }

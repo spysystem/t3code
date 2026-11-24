@@ -14187,5 +14187,6 @@
   "b751a2090c6d9411": "Läuft vor jedem geplanten Lauf. Der Agent startet nur, wenn es mit 0 endet.",
   "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
   "c6605c20bec259fd": "Unable to open link",
-  "e9ab18f1136d9118": "The thread link could not be opened."
+  "e9ab18f1136d9118": "The thread link could not be opened.",
+  "d933af1f75a250fe": ["Connected as ", ["account"], " · available in every project."]
 }

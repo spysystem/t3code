@@ -2,6 +2,7 @@
   "apps/server/src/mcp/OrchestratorMcpService.gate.test.ts",
   "apps/server/src/scheduledTasks/ScheduledTaskService.gate.test.ts",
   "apps/web/src/components/SpyUpdateNotification.browser.test.tsx",
+  "apps/web/src/components/chat/ThreadTasksPanel.browser.test.tsx",
   "apps/web/src/components/desktopUpdate.toast.test.tsx",
   "apps/web/src/components/settings/ThreadLinksSettings.browser.test.tsx"
 ]
