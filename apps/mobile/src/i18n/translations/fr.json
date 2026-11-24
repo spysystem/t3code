@@ -8664,5 +8664,6 @@
   "57dc123a383c3d0f": [["count"], " en cours"],
   "2489aef3d8315cca": "Affiche sa demande dans la discussion du capitaine",
   "883a983b7d95bde8": "Dirige ce fil",
-  "62231e7cc643ba4d": "Démarrer un fil ordinaire"
+  "62231e7cc643ba4d": "Démarrer un fil ordinaire",
+  "d933af1f75a250fe": ["Connected as ", ["account"], " · available in every project."]
 }

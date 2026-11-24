@@ -7930,5 +7930,6 @@
   "57dc123a383c3d0f": [["count"], "개 작업 중"],
   "2489aef3d8315cca": "캡틴의 채팅에서 요청을 표시합니다",
   "883a983b7d95bde8": "이 스레드를 담당",
-  "62231e7cc643ba4d": "일반 스레드 시작"
+  "62231e7cc643ba4d": "일반 스레드 시작",
+  "d933af1f75a250fe": ["Connected as ", ["account"], " · available in every project."]
 }

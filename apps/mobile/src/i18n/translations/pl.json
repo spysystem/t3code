@@ -9297,5 +9297,6 @@
   "57dc123a383c3d0f": [["count"], " w toku"],
   "2489aef3d8315cca": "Pokazuje prośbę na czacie kapitana",
   "883a983b7d95bde8": "Prowadzi ten wątek",
-  "62231e7cc643ba4d": "Rozpocznij zwykły wątek"
+  "62231e7cc643ba4d": "Rozpocznij zwykły wątek",
+  "d933af1f75a250fe": ["Connected as ", ["account"], " · available in every project."]
 }

@@ -26,6 +26,8 @@ import {
   type IssueViewerPermissions,
   type StandaloneIssueTrackerDescriptor,
   IssueTrackerKind as IssueTrackerKindSchema,
+  type IssueField,
+  type IssueSection,
 } from "@t3tools/contracts/issue";
 import type { IssueLink } from "../shared/definition.ts";
 
@@ -97,6 +99,8 @@ export interface TrackerIssueDetail extends TrackerIssueSummary {
   readonly commentsUnavailable?: boolean;
   readonly events: ReadonlyArray<IssueEvent>;
   readonly linkedPullRequests: ReadonlyArray<IssueLinkedPullRequest>;
+  readonly fields?: ReadonlyArray<IssueField> | undefined;
+  readonly sections?: ReadonlyArray<IssueSection> | undefined;
 }
 
 /**
