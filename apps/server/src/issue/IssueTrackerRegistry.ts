@@ -13,6 +13,7 @@ import {
 
 import * as BuiltInDrivers from "../sourceControl/builtInDrivers.ts";
 import * as IssueTrackerHostLive from "./IssueTrackerHostLive.ts";
+import * as SpyAdminIssueTracker from "./spyAdmin/SpyAdminIssueTracker.ts";
 
 export class IssueTrackerRegistry extends Context.Service<
   IssueTrackerRegistry,
@@ -22,6 +23,8 @@ export class IssueTrackerRegistry extends Context.Service<
     /** The trackers a user connects with a credential of their own, in registration order. */
     readonly standalone: Effect.Effect<ReadonlyArray<StandaloneIssueTrackerApi>>;
     readonly standaloneKinds: ReadonlyArray<IssueTrackerKind>;
+    /** Standalone trackers every project reads without a binding, built at start. */
+    readonly environmentWide: ReadonlyArray<StandaloneIssueTrackerApi>;
   }
 >()("t3/issue/IssueTrackerRegistry") {}
 
@@ -30,10 +33,14 @@ export function fromTrackers(
   trackers: ReadonlyArray<IssueTrackerApi>,
 ): IssueTrackerRegistry["Service"] {
   const byKind = new Map(trackers.map((tracker) => [tracker.kind, tracker]));
+  const standalone = trackers.filter(isStandaloneIssueTracker);
   return {
     get: (kind) => Effect.succeed(byKind.get(kind) ?? null),
-    standalone: Effect.succeed(trackers.filter(isStandaloneIssueTracker)),
-    standaloneKinds: trackers.filter(isStandaloneIssueTracker).map((tracker) => tracker.kind),
+    standalone: Effect.succeed(standalone),
+    standaloneKinds: standalone.map((tracker) => tracker.kind),
+    environmentWide: standalone.filter(
+      (tracker) => tracker.standalone.environmentScope !== undefined,
+    ),
   };
 }
 
@@ -45,7 +52,9 @@ const STANDALONE_TRACKERS = new Map([
 
 const make = Effect.gen(function* () {
   const drivers = yield* BuiltInDrivers.SourceControlDrivers;
-  const standaloneKinds = [...STANDALONE_TRACKERS.keys()];
+  const lazyKinds = [...STANDALONE_TRACKERS.keys()];
+  const spyAdmin = yield* SpyAdminIssueTracker.make;
+  const eager = spyAdmin === null ? [] : [spyAdmin];
   const trackers = yield* Cache.makeWith(
     (kind: IssueTrackerKind) =>
       Effect.promise(STANDALONE_TRACKERS.get(kind)!).pipe(Effect.flatMap((module) => module.make)),
@@ -57,14 +66,19 @@ const make = Effect.gen(function* () {
   );
   return IssueTrackerRegistry.of({
     get: Effect.fn("IssueTrackerRegistry.get")((kind) =>
-      STANDALONE_TRACKERS.has(kind)
-        ? Cache.get(trackers, kind)
-        : drivers
-            .get(SourceControlProviderKind.make(kind))
-            .pipe(Effect.map((instance) => instance?.issues ?? null)),
+      kind === spyAdmin?.kind
+        ? Effect.succeed(spyAdmin)
+        : STANDALONE_TRACKERS.has(kind)
+          ? Cache.get(trackers, kind)
+          : drivers
+              .get(SourceControlProviderKind.make(kind))
+              .pipe(Effect.map((instance) => instance?.issues ?? null)),
     ),
-    standalone: Effect.forEach(standaloneKinds, (kind) => Cache.get(trackers, kind)),
-    standaloneKinds,
+    standalone: Effect.forEach(lazyKinds, (kind) => Cache.get(trackers, kind)).pipe(
+      Effect.map((lazy) => [...lazy, ...eager]),
+    ),
+    standaloneKinds: [...lazyKinds, ...eager.map((tracker) => tracker.kind)],
+    environmentWide: eager,
   });
 });
 

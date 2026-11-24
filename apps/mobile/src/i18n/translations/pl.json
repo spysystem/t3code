@@ -15234,5 +15234,6 @@
   "b751a2090c6d9411": "Uruchamia się przed każdym zaplanowanym uruchomieniem. Agent startuje tylko, gdy skrypt zakończy się kodem 0.",
   "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
   "c6605c20bec259fd": "Unable to open link",
-  "e9ab18f1136d9118": "The thread link could not be opened."
+  "e9ab18f1136d9118": "The thread link could not be opened.",
+  "d933af1f75a250fe": ["Connected as ", ["account"], " · available in every project."]
 }
