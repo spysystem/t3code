@@ -104,6 +104,7 @@
     "./paletteSearch": "./src/paletteSearch.ts",
     "./threadPullRequests": "./src/threadPullRequests.ts",
     "./devSupportTicket": "./src/devSupportTicket.ts",
+    "./spyAdminTasks": "./src/spyAdminTasks.ts",
     "./composerTrigger": "./src/composerTrigger.ts",
     "./triagePrompt": "./src/triagePrompt.ts",
     "./pullRequestComposerTrigger": "./src/pullRequestComposerTrigger.ts",
