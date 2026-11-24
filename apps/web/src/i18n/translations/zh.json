@@ -21593,5 +21593,27 @@
     }
   ],
   "7ab86cb55ef8074f": "Automation",
-  "b7e516bfb83821e4": "Move to"
+  "b7e516bfb83821e4": "Move to",
+  "d933af1f75a250fe": ["Connected as ", ["account"], " · available in every project."],
+  "e4451334ef823860": "SPY Admin tasks",
+  "1bd27824c4e56c9c": "Could not unlink the task",
+  "0e37f9cf15d83e4b": "Could not link the task",
+  "cdb733a1c2615ac8": "Link task",
+  "35056d63877ec38c": "Assigned to",
+  "179aa4bfb56e1d8e": "Reported by",
+  "4beca993956cc147": "Updated",
+  "117de40f04dfcf85": ["Task ", ["key"], ": ", ["title"]],
+  "46abb930ec82c3c9": "Refresh task",
+  "63026ac19affd34f": "Unlink task from this thread",
+  "2733648ebc371c7e": "Collapse task",
+  "f0e2990577ab8d06": "Task number or link",
+  "19dd669823f014c8": "Link task",
+  "16031361bfa567fd": "Could not load this task.",
+  "5faa5776ef150126": "Show details",
+  "88ebc4569ff31d7c": "Enter a task number or a task link.",
+  "4ded8b2eab020652": "That task is already linked.",
+  "200023d8e3b110bf": "Looking up the task…",
+  "daf3011029af7a69": "Link this task",
+  "55c45a53261194e7": "SPY Admin address",
+  "c7ab3a76440a0f21": "Where SPY Admin is served, such as admin.example.com. Restart T3 Code after changing it; SPY Admin then appears below to connect."
 }
