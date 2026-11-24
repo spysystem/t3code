@@ -21,6 +21,7 @@ import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 import { ThreadRepositorySections } from "./ThreadRepositorySections";
 import { ThreadServersPanel } from "./ThreadServersPanel";
+import { ThreadTasksPanel } from "./ThreadTasksPanel";
 import {
   ThreadDetailsContext,
   ThreadDetailsUsage,
@@ -319,6 +320,14 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               showActions={visible.gitActions}
             />
           ) : null,
+          spyTasks:
+            !props.draftId && visible.spyTasks ? (
+              <ThreadTasksPanel
+                environmentId={props.environmentId}
+                threadId={props.threadId}
+                compact={density !== "full"}
+              />
+            ) : null,
           servers:
             density === "full" && !props.draftId && visible.servers ? (
               <ThreadServersPanel environmentId={props.environmentId} threadId={props.threadId} />

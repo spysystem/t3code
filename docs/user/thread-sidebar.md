@@ -54,7 +54,9 @@ When a turn in an Automation thread finishes and the thread does not wait on you
 
 ### Start from a ticket
 
-In **Dev support**, press **Start from ticket**, or pick it from the command palette. Enter the task number, then choose a project and model. If a Dev support thread already mentions `#<number>` in its title, T3 Code opens that thread instead. Otherwise it starts a thread in the project's checkout that runs your team's ticket investigation skill. A thread whose first message runs that skill lands in Dev support from any client or agent, not only from this dialog.
+In **Dev support**, press **Start from ticket**, or pick it from the command palette. Enter the task number, then choose a project and model. T3 Code opens the newest Dev support thread linked to that task. If none is linked, it looks for `#<number>` in existing thread titles. A title alone does not create a link. Use **Link task** in the thread details card to add one.
+
+If neither lookup finds a thread, T3 Code starts one in the project's checkout and runs your team's ticket investigation skill. A thread whose first message runs that skill lands in Dev support from any client or agent.
 
 ## Sidebar layout and organization
 
