@@ -13756,5 +13756,6 @@
   "8aa9ad39cfb09049": "Reläet begränsar uppdateringar av agentaktivitet från den här miljön.",
   "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
   "c6605c20bec259fd": "Unable to open link",
-  "e9ab18f1136d9118": "The thread link could not be opened."
+  "e9ab18f1136d9118": "The thread link could not be opened.",
+  "d933af1f75a250fe": ["Connected as ", ["account"], " · available in every project."]
 }
