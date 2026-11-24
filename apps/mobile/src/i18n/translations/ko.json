@@ -13044,5 +13044,6 @@
   "7e2ae05570ad9a39": "이 스레드를 선택합니다.",
   "d7b2e00bcc502a2e": ["Open ", ["name"], " ", ["match"]],
   "c6605c20bec259fd": "Unable to open link",
-  "e9ab18f1136d9118": "The thread link could not be opened."
+  "e9ab18f1136d9118": "The thread link could not be opened.",
+  "d933af1f75a250fe": ["Connected as ", ["account"], " · available in every project."]
 }
