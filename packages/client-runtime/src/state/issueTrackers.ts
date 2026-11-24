@@ -133,6 +133,8 @@ export function issueTrackerSummary(
   }
   if (tracker.account === null)
     return tracker.detail ?? resolve(msg("The saved credential was rejected."));
+  if (tracker.environmentScope !== undefined)
+    return resolve(msg`Connected as ${{ account: tracker.account }} · available in every project.`);
   const linked = Object.values(bindings).filter((binding) =>
     issueTrackerBindingIsFor(binding, tracker),
   ).length;
