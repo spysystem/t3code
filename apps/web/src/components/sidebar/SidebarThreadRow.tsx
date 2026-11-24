@@ -81,6 +81,7 @@ import { msg, T, useGT, useMessages, Var, plural, part, n } from "gt-react";
 
 import type { MessageResolver } from "../../i18n/messages";
 
+import { SPY_ADMIN_TRACKER } from "@t3tools/shared/spyAdminTasks";
 import { useRightPanelStore } from "../../rightPanelStore";
 import { useOpenPrLink } from "../../lib/openPullRequestLink";
 import { useUiStateStore } from "../../uiStateStore";
@@ -1345,7 +1346,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         threadRef={threadRef}
         issues={thread.issues ?? []}
         liveStatus={leaseLiveStatus}
-        onOpenList={openLinkedItems}
+        onOpenList={() => {
+          const firstIssue = thread.issues?.[0];
+          // A thread's one SPY Admin task opens itself, as its pull request does.
+          if (thread.issues?.length !== 1 || firstIssue?.tracker !== SPY_ADMIN_TRACKER)
+            return openLinkedItems();
+          useRightPanelStore.getState().openIssue(threadRef, firstIssue);
+          if (!props.isRouteThread) onThreadActivate(threadRef);
+        }}
         side="right"
         onActivate={() => {
           if (!props.isRouteThread) onThreadActivate(threadRef);
