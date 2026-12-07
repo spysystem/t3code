@@ -733,9 +733,30 @@ function indexClaudeProcessTable(rows: ReadonlyArray<ClaudeProcessRow>) {
 
 type ClaudeProcessTable = ReturnType<typeof indexClaudeProcessTable>;
 
+/**
+ * The server, the processes it runs under and its own process group are never a CLI's job, whatever
+ * a table says. A container's entrypoint leads the group the server runs in, so one such row made
+ * the reaper SIGKILL the whole container.
+ */
+function serverProcesses({ byPid }: ClaudeProcessTable, serverPid: number) {
+  const lineage = new Set<number>([0, 1]);
+  for (
+    let row = byPid.get(serverPid);
+    row !== undefined && !lineage.has(row.pid);
+    row = byPid.get(row.ppid)
+  ) {
+    lineage.add(row.pid);
+  }
+  lineage.add(serverPid);
+  const serverGroup = byPid.get(serverPid)?.pgid;
+  return (row: ClaudeProcessRow) => lineage.has(row.pid) || row.pgid === serverGroup;
+}
+
 function claudeDescendants(
   { children }: ClaudeProcessTable,
   rootPids: ReadonlyArray<number>,
+  isServer: (row: ClaudeProcessRow) => boolean,
+  onRefused: (row: ClaudeProcessRow) => void,
 ): ReadonlyArray<ClaudeProcessRow> {
   const found: Array<ClaudeProcessRow> = [];
   const seen = new Set<number>(rootPids);
@@ -744,6 +765,10 @@ function claudeDescendants(
     for (const child of children.get(parent) ?? []) {
       if (seen.has(child.pid)) continue;
       seen.add(child.pid);
+      if (isServer(child)) {
+        onRefused(child);
+        continue;
+      }
       found.push(child);
       pending.push(child.pid);
     }
@@ -752,7 +777,11 @@ function claudeDescendants(
 }
 
 /** What one CLI started, validated by pid and start time on every successful read. */
-function makeClaudeDescendantTracker(cliPid: number) {
+function makeClaudeDescendantTracker(
+  cliPid: number,
+  serverPid: number,
+  onRefused: (row: ClaudeProcessRow) => void,
+) {
   const tracked = new Map<number, ClaudeProcessRow>();
   // Gateway commands are siblings of the CLI. Include their children even if a helper
   // clears its environment and loses the CLI marker.
@@ -762,10 +791,14 @@ function makeClaudeDescendantTracker(cliPid: number) {
     // An empty table means the read failed. Keep the previous observations for a later read.
     if (table.byPid.size === 0) return;
     if (cliRunning) cliStartSeconds ??= table.byPid.get(cliPid)?.startTimeSeconds;
+    const isServer = serverProcesses(table, serverPid);
     const roots = cliRunning ? [cliPid, ...commands] : [...commands];
     for (const [pid, row] of tracked) {
       const current = table.byPid.get(pid);
-      if (
+      if (current !== undefined && isServer(current)) {
+        onRefused(current);
+        tracked.delete(pid);
+      } else if (
         current?.startTimeSeconds === row.startTimeSeconds &&
         (current.startTimeMicros === undefined ||
           row.startTimeMicros === undefined ||
@@ -781,22 +814,26 @@ function makeClaudeDescendantTracker(cliPid: number) {
         );
       } else tracked.delete(pid);
     }
-    for (const row of claudeDescendants(table, roots)) tracked.set(row.pid, row);
+    for (const row of claudeDescendants(table, roots, isServer, onRefused)) {
+      tracked.set(row.pid, row);
+    }
   };
   return {
     tracked: tracked as ReadonlyMap<number, ClaudeProcessRow>,
     commands,
     record,
     /** Processes the table lists that started no earlier than the CLI, other than its tree. */
-    startedSince: (table: ClaudeProcessTable) =>
-      cliStartSeconds === undefined
-        ? []
-        : [...table.byPid.values()].filter(
-            (row) =>
-              row.pid !== cliPid &&
-              !tracked.has(row.pid) &&
-              row.startTimeSeconds >= cliStartSeconds!,
-          ),
+    startedSince: (table: ClaudeProcessTable) => {
+      if (cliStartSeconds === undefined) return [];
+      const isServer = serverProcesses(table, serverPid);
+      return [...table.byPid.values()].filter(
+        (row) =>
+          row.pid !== cliPid &&
+          !tracked.has(row.pid) &&
+          row.startTimeSeconds >= cliStartSeconds! &&
+          !isServer(row),
+      );
+    },
   };
 }
 
@@ -807,6 +844,14 @@ function makeClaudeDescendantTracker(cliPid: number) {
  */
 export function makeClaudeDescendantPoll(
   readProcessTable: Effect.Effect<ReadonlyArray<ClaudeProcessRow>>,
+  {
+    serverPid = process.pid,
+    onRefused = () => {},
+  }: {
+    readonly serverPid?: number;
+    /** A row in the server's lineage or group that a CLI's tree reached; it is never stopped. */
+    readonly onRefused?: (row: ClaudeProcessRow) => void;
+  } = {},
 ) {
   const live = new Set<ReturnType<typeof makeClaudeDescendantTracker>>();
   // Polls, session closes and exits read one at a time, so each table is newer than all recorded,
@@ -840,7 +885,7 @@ export function makeClaudeDescendantPoll(
             ),
     ),
     track: (cliPid: number) => {
-      const tracker = makeClaudeDescendantTracker(cliPid);
+      const tracker = makeClaudeDescendantTracker(cliPid, serverPid, onRefused);
       let exited = false;
       const refresh = read((rows) => void tracker.record(rows, !exited));
       const retire = () => {
@@ -1828,7 +1873,10 @@ export const makeClaudeQueryRunner = (
     // Without an agent scope, a job that left the CLI's group escapes the group kill and is
     // re-parented once the CLI exits. So the CLI's tree is recorded while it runs, and what is
     // still the same process (pid and start time) is stopped after it exits.
-    const descendantPoll = makeClaudeDescendantPoll(readProcessTable);
+    const descendantPoll = makeClaudeDescendantPoll(readProcessTable, {
+      onRefused: (row) =>
+        runFork(Effect.logWarning("orchestration-v2.claude-descendant-refused", { row })),
+    });
     // One poll serves every CLI. The first tracked CLI starts it; it stops once none is left.
     let polling: Fiber.Fiber<unknown> | undefined;
     const startPolling = () => {
