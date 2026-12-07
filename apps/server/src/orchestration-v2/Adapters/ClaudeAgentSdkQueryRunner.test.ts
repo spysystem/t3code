@@ -494,6 +494,40 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("Claude CLI pro
     },
   );
 
+  // A container runs the server in its entrypoint's group: `kill(-2)` stopped the whole container.
+  it.effect(
+    "never stops the server, what it runs under or its group, whatever the table says",
+    () => {
+      const entrypoint = { pid: 2, ppid: 1, pgid: 2, startTimeSeconds: 0 };
+      const server = { pid: 204, ppid: 2, pgid: 2, startTimeSeconds: 0 };
+      const cli = { pid: 1000, ppid: 204, pgid: 1000, startTimeSeconds: 1 };
+      const job = processRow(1001, 1000, 1);
+      // Rows a CLI's tree should never reach: tini read as the job's child, which leads to the
+      // entrypoint and the server, and a process in the server's group.
+      const tini = { pid: 1, ppid: job.pid, pgid: 1, startTimeSeconds: 0 };
+      const helper = { pid: 150, ppid: job.pid, pgid: 2, startTimeSeconds: 1 };
+      const table = [tini, entrypoint, server, cli, job, helper];
+      const refused: Array<number> = [];
+      const tracker = makeClaudeDescendantPoll(Effect.succeed(table), {
+        serverPid: server.pid,
+        onRefused: (row) => refused.push(row.pid),
+      }).track(cli.pid);
+      return Effect.gen(function* () {
+        yield* tracker.refresh;
+        const leftovers = yield* tracker.leftovers;
+        assert.deepStrictEqual(
+          leftovers.tracked.map((row) => row.pid),
+          [job.pid],
+        );
+        // The helper also started since the CLI, but jobs a CLI detached never include it.
+        assert.deepStrictEqual(leftovers.startedSince, []);
+        assert.deepStrictEqual(
+          [...new Set(refused)].toSorted((a, b) => a - b),
+          [1, 150],
+        );
+      });
+    },
+  );
   it.effect("reads the process table once per poll for every working CLI", () => {
     let reads = 0;
     const descendantPoll = makeClaudeDescendantPoll(
