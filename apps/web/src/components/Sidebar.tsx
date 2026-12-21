@@ -131,6 +131,7 @@ import {
   resolveSidebarProjectScopeKey,
   getSidebarProjectSettingsKey,
   type SidebarProjectSnapshot,
+  threadProjectLabel,
 } from "../sidebarProjectGrouping";
 import { resolveProjectExpanded, useUiStateStore } from "../uiStateStore";
 import {
@@ -949,9 +950,11 @@ function useSidebarLookups(excludedEnvironmentIds: ReadonlySet<EnvironmentId>) {
         const project = projectByKey.get(key);
         return [
           key,
-          project && isSubfolderOfRepositoryGroup(group.projectKey, project)
-            ? project.title
-            : group.displayName,
+          !project
+            ? group.displayName
+            : isSubfolderOfRepositoryGroup(group.projectKey, project)
+              ? project.title
+              : threadProjectLabel(group, project),
         ] as const;
       }),
     ),
