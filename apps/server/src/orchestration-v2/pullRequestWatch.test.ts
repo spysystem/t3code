@@ -6,8 +6,10 @@ import { offerablePromptSuggestion } from "@t3tools/provider-core/server/promptS
 
 import {
   PULL_REQUEST_WATCH_WAKE_LIMIT,
+  type PullRequestWatchChange,
   evaluatePullRequestWatch as evaluate,
   pullRequestWatchMessage,
+  pullRequestWatchWillWake,
 } from "./pullRequestWatch.ts";
 
 // These cases read the head once or at one moment, so the no-checks notice never comes due.
@@ -1150,6 +1152,160 @@ describe("evaluatePullRequestWatch", () => {
     const withoutChecks = detail({ ...host, headSha: "bbbbbbbbbb", checks: [] });
     assert.deepEqual(anHourLater(running, withoutChecks).flat(), ["no-checks"]);
     assert.deepEqual(anHourLater(watch({ headSha: "aaaaaaaaaa" }), withoutChecks).flat(), []);
+  });
+
+  it("keeps no pending-checks clock on a host where an empty list says nothing", () => {
+    const silent = detail({ capabilities: capabilities(false), checks: [] });
+    // A running clock would force a detail read on every sweep.
+    assert.isNull(evaluate(watch(), silent, noRemarks, 0).next.checksAwaitedSince);
+  });
+
+  const readsAt = (
+    first: ThreadPullRequestWatch,
+    reads: ReadonlyArray<readonly [minute: number, read: Detail]>,
+  ): ReadonlyArray<ReadonlyArray<PullRequestWatchChange>> => {
+    const told: Array<ReadonlyArray<PullRequestWatchChange>> = [];
+    let current = first;
+    for (const [minute, read] of reads) {
+      const { changes, next } = evaluate(current, read, noRemarks, minute * 60_000);
+      told.push(changes);
+      current = next;
+    }
+    return told;
+  };
+  const watching = watch({ headSha: "aaaaaaaaaa", checksAwaitedSince: null });
+  const pushed = (checks: Detail["checks"]) => detail({ headSha: "bbbbbbbbbb", checks });
+  const stuck = pushed([check("lint", "success"), check("CodeRabbit", "pending")]);
+  const green = pushed([check("lint", "success"), check("CodeRabbit", "success")]);
+
+  it("tells once when a pushed head's checks are still pending after 30 minutes", () => {
+    // An empty read after checks were seen is a failed read, not a head no check reports on.
+    const reads = [0, 20, 29, 30, 45, 60].map(
+      (minute) => [minute, minute === 20 ? pushed([]) : stuck] as const,
+    );
+    assert.deepEqual(readsAt(watching, reads), [
+      [],
+      [],
+      [],
+      [{ kind: "checks-pending", minutes: 30 }],
+      [],
+      [],
+    ]);
+    // Where an empty list says nothing, checks are timed from the push too, but once the wait for a
+    // first check ends quietly, from the head's first checks.
+    const silent = (checks: Detail["checks"]) =>
+      detail({ capabilities: capabilities(false), headSha: "bbbbbbbbbb", checks });
+    assert.deepEqual(
+      readsAt(watching, [
+        [0, silent([])],
+        [10, silent(stuck.checks)],
+        [29, silent(stuck.checks)],
+        [30, silent(stuck.checks)],
+      ]),
+      [[], [], [], [{ kind: "checks-pending", minutes: 30 }]],
+    );
+    assert.deepEqual(
+      readsAt(watching, [
+        [0, silent([])],
+        [15, silent([])],
+        [20, silent(stuck.checks)],
+        [49, silent(stuck.checks)],
+        [50, silent(stuck.checks)],
+      ]),
+      [[], [], [], [], [{ kind: "checks-pending", minutes: 30 }]],
+    );
+    // A new watch's first read starts the clock like a push.
+    assert.deepEqual(
+      readsAt(watch({ awaitingBaseline: "all" }), [
+        [0, stuck],
+        [29, stuck],
+        [30, stuck],
+      ]),
+      [[], [], [{ kind: "checks-pending", minutes: 30 }]],
+    );
+  });
+
+  it("wakes only for passed checks when they settle within 30 minutes", () => {
+    assert.deepEqual(
+      readsAt(watching, [
+        [0, stuck],
+        [29, green],
+        [30, green],
+        [60, green],
+      ]),
+      [[], [{ kind: "checks-passed", count: 2, required: false }], [], []],
+    );
+    const required = pushed([{ ...check("test", "success"), required: true }, stuck.checks[1]!]);
+    assert.deepEqual(
+      readsAt(watching, [
+        [0, required],
+        [30, required],
+        [60, required],
+      ]),
+      [[{ kind: "checks-passed", count: 1, required: true }], [], []],
+    );
+  });
+
+  it("still reports checks that settle after the pending notice, once", () => {
+    assert.deepEqual(
+      readsAt(watching, [
+        [0, stuck],
+        [30, stuck],
+        [50, green],
+        [60, green],
+      ]),
+      [
+        [],
+        [{ kind: "checks-pending", minutes: 30 }],
+        [{ kind: "checks-passed", count: 2, required: false }],
+        [],
+      ],
+    );
+  });
+
+  it("restarts the clock once when settled checks go pending again on the same head", () => {
+    const failed = pushed([check("lint", "success"), check("CodeRabbit", "failure")]);
+    const failure = [
+      { kind: "checks-failed", failed: [failed.checks[1]!] },
+      { kind: "checks-finished", passed: 1, failing: [failed.checks[1]!] },
+    ] as const;
+    assert.deepEqual(
+      readsAt(watching, [
+        [0, failed],
+        [10, stuck],
+        [39, stuck],
+        [40, stuck],
+        [50, failed],
+        [55, stuck],
+        [120, stuck],
+      ]),
+      [failure, [], [], [{ kind: "checks-pending", minutes: 30 }], failure, [], []],
+    );
+  });
+
+  it("still counts checks as running while the pending-checks clock runs", () => {
+    const { next } = evaluate(watching, stuck, noRemarks, 0);
+    assert.isNotNull(next.checksAwaitedSince);
+    assert.isTrue(pullRequestWatchWillWake({ source: "agent", snapshot: null, watch: next }));
+    const waiting = evaluate(watching, pushed([]), noRemarks, 0).next;
+    assert.isFalse(pullRequestWatchWillWake({ source: "agent", snapshot: null, watch: waiting }));
+  });
+
+  it("times a missing first check from the push, not from the previous head's clock", () => {
+    const silent = (checks: Detail["checks"]) =>
+      detail({ capabilities: capabilities(false), headSha: "bbbbbbbbbb", checks });
+    const running = evaluate(watching, silent(stuck.checks), noRemarks, 0).next;
+    // The server drops the answer when the agent pushes; the host may not name the new head yet.
+    const { checksPending: _answer, ...cleared } = running;
+    const { headSha: _head, ...unnamed } = silent([]);
+    assert.deepEqual(
+      readsAt({ ...cleared, checksExpected: true }, [
+        [14, unnamed],
+        [28, unnamed],
+        [29, unnamed],
+      ]),
+      [[], [], [{ kind: "no-checks", minutes: 15 }]],
+    );
   });
 });
 
