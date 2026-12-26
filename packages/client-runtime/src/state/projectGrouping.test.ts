@@ -13,6 +13,7 @@ import {
   derivePhysicalProjectKey,
   isRepositoryRootProject,
   isSubfolderOfRepositoryGroup,
+  projectDisplayNamesByKey,
   resolveGroupDefaultProject,
   resolveScratchProjectScopeKey,
   type ProjectGroupingSettings,
@@ -374,6 +375,25 @@ describe("buildProjectGroups", () => {
     for (const project of cases) {
       expect(isSubfolderOfRepositoryGroup("github.com/t3tools/t3code", project)).toBe(false);
     }
+  });
+
+  it("names each checkout in thread rows only when the group merges different titles", () => {
+    const names = (titles: ReadonlyArray<string>) => {
+      const projects = titles.map((title, index) =>
+        makeProject(`checkout-${index}`, `/work/checkout-${index}`, {
+          title,
+          repositoryIdentity: { ...repositoryIdentity, rootPath: `/work/checkout-${index}` },
+        }),
+      );
+      const groups = buildProjectGroups({ projects, settings: settings("repository") });
+      expect(groups).toHaveLength(1);
+      return [...projectDisplayNamesByKey(projects, groups).values()].toSorted();
+    };
+    expect(names(["shop-customer-a", "shop-customer-b"])).toEqual([
+      "shop-customer-a",
+      "shop-customer-b",
+    ]);
+    expect(new Set(names(["shop", "shop"])).size).toBe(1);
   });
 
   it("keeps a fork apart from its upstream checkout and labels it by its own remote", () => {
