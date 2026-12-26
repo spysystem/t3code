@@ -297,7 +297,10 @@ export function isSubfolderOfRepositoryGroup(
   );
 }
 
-/** Each checkout's name in a thread row: its group's, except a subfolder, which keeps its own title. */
+/**
+ * Each checkout's name in a thread row: its group's, except a subfolder, which keeps its own title.
+ * A group that merges differently titled projects names each one, since its label can't tell them apart.
+ */
 export function projectDisplayNamesByKey(
   projects: ReadonlyArray<EnvironmentProject>,
   groups: ReadonlyArray<Pick<ProjectGroup, "key" | "label" | "memberProjectRefs">>,
@@ -306,16 +309,22 @@ export function projectDisplayNamesByKey(
     projects.map((project) => [`${project.environmentId}:${project.id}`, project] as const),
   );
   return new Map(
-    groups.flatMap((group) =>
-      group.memberProjectRefs.map((ref) => {
+    groups.flatMap((group) => {
+      const members = group.memberProjectRefs.map((ref) => {
         const key = `${ref.environmentId}:${ref.projectId}` as const;
-        const project = projectByKey.get(key);
-        return [
-          key,
-          project && isSubfolderOfRepositoryGroup(group.key, project) ? project.title : group.label,
-        ] as const;
-      }),
-    ),
+        return { key, project: projectByKey.get(key) };
+      });
+      const titles = new Set(members.flatMap(({ project }) => project?.title ?? []));
+      return members.map(
+        ({ key, project }) =>
+          [
+            key,
+            project && (titles.size > 1 || isSubfolderOfRepositoryGroup(group.key, project))
+              ? project.title
+              : group.label,
+          ] as const,
+      );
+    }),
   );
 }
 
