@@ -157,7 +157,17 @@ describe("DesktopAppIdentity", () => {
     ),
   );
 
-  it.effect("uses the Beta runtime name and About panel title", () => {
+  it.effect.each([
+    { stage: "SPY", environment: {} },
+    {
+      stage: "SPY Nightly",
+      environment: { appVersion: "0.0.43-nightly.20260929.2428" },
+    },
+    {
+      stage: "SPY Dev",
+      environment: { env: { VITE_DEV_SERVER_URL: "http://localhost:5173" } },
+    },
+  ])("uses a valid native User-Agent product name for $stage", ({ stage, environment }) => {
     const calls: ElectronAppCalls = {
       setAboutPanelOptions: [],
       setDockIcon: [],
@@ -169,10 +179,13 @@ describe("DesktopAppIdentity", () => {
         const identity = yield* DesktopAppIdentity.DesktopAppIdentity;
         yield* identity.configure;
 
-        assert.strictEqual(calls.setName[0], "T3 Code Beta");
-        assert.strictEqual(calls.setAboutPanelOptions[0]?.applicationName, "T3 Code (Beta)");
+        const runtimeName = calls.setName[0];
+        assert.isDefined(runtimeName);
+        assert.equal(runtimeName, `T3 Code ${stage}`);
+        assert.match(runtimeName.replaceAll(" ", ""), /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/);
+        assert.equal(calls.setAboutPanelOptions[0]?.applicationName, `T3 Code (${stage})`);
       }),
-      { calls },
+      { calls, environment },
     );
   });
 });

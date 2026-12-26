@@ -1,5 +1,7 @@
 # T3 Code
 
+For SPY fork work, read [the fork rules](docs/spy/README.md) before editing, committing, or syncing upstream. They define the commit stack, minimal-change policy, and compatibility with installed upstream mobile clients.
+
 T3 Code is a minimal GUI for coding agents. A Node WebSocket server connects web, desktop, and mobile clients to provider CLIs and SDKs.
 
 You can think of T3 Code as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.
