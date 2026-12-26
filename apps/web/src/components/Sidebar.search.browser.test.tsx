@@ -102,11 +102,16 @@ it("finds threads by the project group's name their rows show", async () => {
     name: "render",
     displayName: "acme/render",
   };
-  // A group takes the repository's name only once it holds a second copy.
+  // Both checkouts need the same title for their rows to show the repository name.
   const { app, search, results } = await openSearchApp([], {
     repositoryIdentity,
     extraProjects: [
-      { id: ProjectId.make("project-render-copy"), title: "render-copy", repositoryIdentity },
+      {
+        id: ProjectId.make("project-render-copy"),
+        title: "render",
+        workspaceRoot: "/copy/render",
+        repositoryIdentity,
+      },
     ],
   });
   await using _app = app;
